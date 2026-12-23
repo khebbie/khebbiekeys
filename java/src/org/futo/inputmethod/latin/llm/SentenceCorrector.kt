@@ -40,7 +40,8 @@ object SentenceCorrector {
     private val SYSTEM_PROMPT = listOf(
             "Fix spelling mistakes and wrongly placed spaces in the user's sentence, which was typed on a phone keyboard. " +
                     "Detect the language of the sentence and always reply in that same language. " +
-                    "Do not change anything else. Reply only with the corrected sentence. If nothing is wrong, reply OK.",
+                    "Do not change anything else. Reply only with the corrected sentence. If nothing is wrong, or you cannot improve it, reply OK. " +
+                    "Never reply with the sentence unchanged.",
             "Example input: I weent to the stroe yesterday.",
             "Example output: I went to the store yesterday.",
             "Example input: Jeg ha r en kat.",
@@ -98,7 +99,7 @@ object SentenceCorrector {
                 null
             }
 
-            if (corrected != null && corrected != sentence && !corrected.equals("OK", ignoreCase = true)) {
+            if (corrected != null && !isSameSentence(corrected, sentence) && !corrected.equals("OK", ignoreCase = true)) {
                 mainHandler.post {
                     pending.value = PendingCorrection(sentence, corrected)
                 }
@@ -152,6 +153,14 @@ object SentenceCorrector {
         val raw = KhebbieLlm.nativeGenerate(h, buildPrompt(sentence), MAX_TOKENS) ?: return null
         Log.i(TAG, "generated in ${System.currentTimeMillis() - started} ms: $raw")
         return parseModelOutput(raw)
+    }
+
+    /** Ignore corrections that only differ in case, punctuation or whitespace. */
+    private fun isSameSentence(a: String, b: String): Boolean {
+        fun norm(s: String) = s.lowercase()
+            .replace(Regex("[^\\p{L}\\p{N}]+"), "")
+            .trim()
+        return norm(a) == norm(b)
     }
 
     private fun parseModelOutput(raw: String): String? {
