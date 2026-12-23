@@ -314,7 +314,6 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
 
     private fun onEventInternal(event: Event, ignoreSuggestionUpdate: Boolean = false) {
         helper.requestCursorUpdate()
-        SentenceCorrector.onUserTyping()
 
         val cursorBefore = inputLogic.mConnection.mExpectedSelStart
 
@@ -406,12 +405,13 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
 
     override fun applySentenceCorrection(original: String, corrected: String): Boolean {
         val conn = inputLogic.mConnection
-        val before = conn.getTextBeforeCursor(original.length + 4, 0)?.toString() ?: return false
-        val trimmed = before.trimEnd()
-        if (!trimmed.endsWith(original)) return false
-        val trailing = before.length - trimmed.length
-        conn.deleteTextBeforeCursor(original.length + trailing)
-        conn.commitText(corrected + if (trailing > 0) " ".repeat(trailing) else "", 1)
+        val before = conn.getTextBeforeCursor(600, 0)?.toString() ?: return false
+        // Replace the last occurrence of the sentence, keeping whatever was typed after it
+        val idx = before.trimEnd().lastIndexOf(original)
+        if (idx < 0) return false
+        val after = before.substring(idx + original.length)
+        conn.deleteTextBeforeCursor(before.length - idx)
+        conn.commitText(corrected + after, 1)
         conn.send()
         return true
     }

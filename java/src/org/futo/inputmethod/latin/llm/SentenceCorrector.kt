@@ -39,9 +39,12 @@ object SentenceCorrector {
     // without examples made the small model echo the input back verbatim.
     private val SYSTEM_PROMPT = listOf(
             "Fix spelling mistakes and wrongly placed spaces in the user's sentence, which was typed on a phone keyboard. " +
+                    "Detect the language of the sentence and always reply in that same language. " +
                     "Do not change anything else. Reply only with the corrected sentence. If nothing is wrong, reply OK.",
             "Example input: I weent to the stroe yesterday.",
             "Example output: I went to the store yesterday.",
+            "Example input: Jeg ha r en kat.",
+            "Example output: Jeg har en kat.",
             "Example input: I am happy today.",
             "Example output: OK",
     ).joinToString("\n")
@@ -83,6 +86,7 @@ object SentenceCorrector {
         val ctx = context.applicationContext
 
         mainHandler.post {
+            pending.value = null
             busy.value = true
         }
 
@@ -102,13 +106,6 @@ object SentenceCorrector {
             mainHandler.post {
                 busy.value = false
             }
-        }
-    }
-
-    /** The user started typing again: drop the correction chip. */
-    fun onUserTyping() {
-        if (pending.value != null) {
-            mainHandler.post { pending.value = null }
         }
     }
 
