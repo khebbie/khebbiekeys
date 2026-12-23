@@ -13,3 +13,5 @@ java/res/raw/mozc.data
 java/src/org/futo/inputmethod/keyboard/internal/KeyboardTextsTable.java
 
 atl/
+# KhebbieKeys: local llama.cpp clone (see KHEBBIEKEYS.md)
+native/third_party/llama.cpp/

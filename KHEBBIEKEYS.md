@@ -1,0 +1,80 @@
+# KhebbieKeys
+
+A personal Android keyboard forked from FUTO Keyboard (`futo-org/android-keyboard`,
+source-available, non-commercial licence — see `LICENSE.md`).
+
+It adds a **sentence-level "did you mean" correction** for fat-finger typing:
+when you finish a sentence (by typing `.`, `!`, `?` or by double-spacing, which
+FUTO turns into `. `), a small local LLM looks at the sentence and offers a
+correction chip in the suggestion strip. Tap the chip to replace the sentence.
+
+## What was added on top of FUTO
+
+| Piece | Where |
+|---|---|
+| JNI bridge to modern llama.cpp | `native/jni/khebbie_llm_jni.cpp`, `native/jni/CMakeLists.txt` |
+| Modern llama.cpp (upstream clone) | `native/third_party/llama.cpp` (bootstrapped in `Bootstrap` below) |
+| Kotlin LLM wrapper | `java/src/org/futo/inputmethod/latin/llm/KhebbieLlm.kt` |
+| Sentence detection + prompt + state | `java/src/org/futo/inputmethod/latin/llm/SentenceCorrector.kt` |
+| Hook after each committed event | `engine/general/GeneralIME.kt` (`onEventInternal`, `applySentenceCorrection`) |
+| Chip in the suggestion strip | `uix/ActionBar.kt` (`CorrectionChip`), `uix/UixManager.kt` (`applyPendingCorrection`) |
+| App id / name | `build.gradle` (`dk.khebbie.khebbiekeys`), `res/values/strings-appname.xml`, `translations/devbuild/*/strings-appname.xml` |
+
+The sentence is detected from the editor text (~400 chars before the cursor)
+when it ends in `[.!?]` followed only by whitespace and has at least 3 words.
+The FUTO vendored `native/jni/src/ggml/llama.cpp` is a 2023 snapshot used for
+FUTO's own 30 MB next-word model (`ml4_q6_k.gguf`) and cannot load current
+instruct models, so a second, current llama.cpp is built as
+`libkhebbie_llm.so`. Internal symbols are hidden and `-Bsymbolic` is used so
+the two ggml copies cannot interpose on each other.
+
+## Model
+
+- Model: `Qwen3.5-0.8B-Q4_K_M.gguf` (533 MB, from `unsloth/Qwen3.5-0.8B-GGUF`).
+- Must be called `khebbie_llm.gguf` and placed at either:
+  - `/sdcard/Android/data/dk.khebbie.khebbiekeys.unstable/files/khebbie_llm.gguf` (external files dir), or
+  - the app's internal `files/` dir.
+- Without the file the feature is silently disabled.
+
+Prompt: Qwen3.5 ChatML with an empty `</think>` block (thinking off) and a
+few-shot system prompt ("Fix spelling mistakes and wrongly placed spaces…").
+Greedy sampling (`llama_sampler_init_greedy`), max 32 new tokens.
+
+## Build
+
+```bash
+# one-time: ndk 28.2.13676358, cmake 3.22.1, platform android-37.1, local.properties sdk.dir
+./gradlew assembleUnstableDebug -Pandroid.injected.build.abi=arm64-v8a
+# APK: build/intermediates/apk/unstable/debug/futo-keyboard-unstable-debug.apk
+```
+
+`native/third_party/llama.cpp` is a plain git clone (commit `532f04b`,
+llama.cpp 1.2-dev). It is untracked by the outer repo — clone it with:
+
+```bash
+git clone --depth 1 https://github.com/ggml-org/llama.cpp.git native/third_party/llama.cpp
+```
+
+## Install / test
+
+```bash
+adb install -r -t build/intermediates/apk/unstable/debug/futo-keyboard-unstable-debug.apk
+adb shell ime enable dk.khebbie.khebbiekeys.unstable/org.futo.inputmethod.latin.LatinIME
+adb shell ime set    dk.khebbie.khebbiekeys.unstable/org.futo.inputmethod.latin.LatinIME
+adb shell mkdir -p /sdcard/Android/data/dk.khebbie.khebbiekeys.unstable/files
+adb push khebbie_llm.gguf /sdcard/Android/data/dk.khebbie.khebbiekeys.unstable/files/khebbie_llm.gguf
+```
+
+Type three or more words and double-space; after the model finishes, the
+suggestion strip shows `✓ <corrected sentence>`. Tap it to replace the
+sentence, long-press (or type anything) to dismiss.
+
+If the keyboard does not appear after reinstalling, force-stop the app and
+re-run `ime enable`/`ime set` (the system sometimes keeps a stale binding).
+
+## Verified on
+
+- Emulator (x86_64, Android 16, 2 vCPU): end-to-end works, generation ~47 s
+  for 10 chars (~0.5 s/token) because of the slow emulator.
+- Pixel 8 Pro (arm64, Android 17): not yet installed (phone was not connected
+  at build time).
