@@ -1,0 +1,490 @@
+package org.futo.inputmethod.latin.llm
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Pure JVM unit tests for the sentence-correction logic (no Android needed). */
+class CorrectionCoreTest {
+
+    // ---------------------------------------------------------------
+    // extractFinishedSentence: sentences
+    // ---------------------------------------------------------------
+
+    @Test fun sentenceSimplePeriod() {
+        assertEquals("I am here.", CorrectionCore.extractFinishedSentence("I am here."))
+    }
+
+    @Test fun sentenceTrailingSpace() {
+        assertEquals("I am here.", CorrectionCore.extractFinishedSentence("I am here. "))
+    }
+
+    @Test fun sentenceTrailingSpacesAndNewlines() {
+        assertEquals("I am here!", CorrectionCore.extractFinishedSentence("I am here!  \n\t "))
+    }
+
+    @Test fun sentenceQuestionMark() {
+        assertEquals("Are you there today?", CorrectionCore.extractFinishedSentence("Are you there today?"))
+    }
+
+    @Test fun sentenceReturnsOnlyLastOfMany() {
+        assertEquals(
+            "Second sentence is here.",
+            CorrectionCore.extractFinishedSentence("First sentence is here. Second sentence is here.")
+        )
+    }
+
+    @Test fun sentenceReturnsLastOfThree() {
+        assertEquals(
+            "The third one is here!",
+            CorrectionCore.extractFinishedSentence("One is here. Two is here. The third one is here!")
+        )
+    }
+
+    @Test fun sentenceMixedTerminators() {
+        assertEquals(
+            "What did you say?",
+            CorrectionCore.extractFinishedSentence("I am here. What did you say?")
+        )
+    }
+
+    @Test fun sentenceWithLeadingWhitespace() {
+        assertEquals("I am here.", CorrectionCore.extractFinishedSentence("   I am here."))
+    }
+
+    @Test fun sentenceWithMultipleInnerSpaces() {
+        assertEquals("I  am   here.", CorrectionCore.extractFinishedSentence("I  am   here."))
+    }
+
+    @Test fun sentenceDanishCharacters() {
+        assertEquals("Jeg er her nu.", CorrectionCore.extractFinishedSentence("Jeg er her nu."))
+        assertEquals("Åh nej det er sket.", CorrectionCore.extractFinishedSentence("Åh nej det er sket."))
+    }
+
+    @Test fun sentenceContainsEmoji() {
+        assertEquals(
+            "I am happy 😀 today.",
+            CorrectionCore.extractFinishedSentence("I am happy 😀 today.")
+        )
+    }
+
+    @Test fun sentenceContainsQuotes() {
+        assertEquals(
+            "He said \"I am fine.\"",
+            CorrectionCore.extractFinishedSentence("He said \"I am fine.\"")
+        )
+    }
+
+    @Test fun sentenceContainsDecimalNumber() {
+        assertEquals(
+            "3.14 is pi here.",
+            CorrectionCore.extractFinishedSentence("3.14 is pi here.")
+        )
+    }
+
+    @Test fun sentenceContainsAbbreviationInside() {
+        assertEquals(
+            "This is e.g. a test.",
+            CorrectionCore.extractFinishedSentence("This is e.g. a test.")
+        )
+    }
+
+    // ---------------------------------------------------------------
+    // extractFinishedSentence: things that must NOT trigger
+    // ---------------------------------------------------------------
+
+    @Test fun noTerminatorReturnsNull() {
+        assertNull(CorrectionCore.extractFinishedSentence("I am here but no period"))
+    }
+
+    @Test fun emptyTextReturnsNull() {
+        assertNull(CorrectionCore.extractFinishedSentence(""))
+    }
+
+    @Test fun whitespaceOnlyReturnsNull() {
+        assertNull(CorrectionCore.extractFinishedSentence("   \n\t "))
+    }
+
+    @Test fun singleDotReturnsNull() {
+        assertNull(CorrectionCore.extractFinishedSentence("."))
+    }
+
+    @Test fun twoWordSentenceReturnsNull() {
+        assertNull(CorrectionCore.extractFinishedSentence("Hi there."))
+        assertNull(CorrectionCore.extractFinishedSentence("It is."))
+    }
+
+    @Test fun singleWordSentenceReturnsNull() {
+        assertNull(CorrectionCore.extractFinishedSentence("Hello."))
+        assertNull(CorrectionCore.extractFinishedSentence("Okay!"))
+    }
+
+    @Test fun tooShortTextReturnsNull() {
+        assertNull(CorrectionCore.extractFinishedSentence("Ok."))
+        assertNull(CorrectionCore.extractFinishedSentence("I."))
+    }
+
+    @Test fun ellipsisReturnsNull() {
+        assertNull(CorrectionCore.extractFinishedSentence("I am waiting for you..."))
+    }
+
+    @Test fun onlyPunctuationReturnsNull() {
+        assertNull(CorrectionCore.extractFinishedSentence("!!! ... ??."))
+    }
+
+    @Test fun twoWordSentenceWithTrailingSpaceReturnsNull() {
+        assertNull(CorrectionCore.extractFinishedSentence("Hi there. "))
+    }
+
+    @Test fun threeWordSentenceIsAccepted() {
+        assertEquals("Yes I am.", CorrectionCore.extractFinishedSentence("Yes I am."))
+        assertEquals("A b c.", CorrectionCore.extractFinishedSentence("A b c."))
+    }
+
+    @Test fun twoWordsThenPreviousSentenceStillNull() {
+        assertNull(CorrectionCore.extractFinishedSentence("This is a sentence. Too short."))
+    }
+
+    // ---------------------------------------------------------------
+    // isSameSentence
+    // ---------------------------------------------------------------
+
+    @Test fun sameIgnoringCase() {
+        assertTrue(CorrectionCore.isSameSentence("I am here.", "i am here"))
+        assertTrue(CorrectionCore.isSameSentence("JEG ER HER", "jeg er her."))
+    }
+
+    @Test fun sameIgnoringPunctuation() {
+        assertTrue(CorrectionCore.isSameSentence("I am here.", "I am here!"))
+        assertTrue(CorrectionCore.isSameSentence("See you. ", "see you"))
+        assertTrue(CorrectionCore.isSameSentence("","..."))
+    }
+
+    @Test fun sameIgnoringWhitespace() {
+        assertTrue(CorrectionCore.isSameSentence("I am here.", "  I   am	here  "))
+    }
+
+    @Test fun differentWordsAreNotSame() {
+        assertTrue(!CorrectionCore.isSameSentence("I am hre.", "I am here."))
+        assertTrue(!CorrectionCore.isSameSentence("Jeg gaar.", "Jeg går."))
+    }
+
+    // ---------------------------------------------------------------
+    // parseModelOutput
+    // ---------------------------------------------------------------
+
+    @Test fun parsePlainSentence() {
+        assertEquals("I am here.", CorrectionCore.parseModelOutput("I am here."))
+    }
+
+    @Test fun parseOkAnswer() {
+        assertEquals("OK", CorrectionCore.parseModelOutput("OK"))
+    }
+
+    @Test fun parseStripsThinkBlock() {
+        assertEquals(
+            "I am here.",
+            CorrectionCore.parseModelOutput("Let me think about this.\n</think>\nI am here.")
+        )
+    }
+
+    @Test fun parseStripsOnlyLastThinkBlock() {
+        assertEquals(
+            "Jeg har en kat.",
+            CorrectionCore.parseModelOutput("first </think> second </think> Jeg har en kat.")
+        )
+    }
+
+    @Test fun parseStripsQuotes() {
+        assertEquals("I went to the store.", CorrectionCore.parseModelOutput("\"I went to the store.\""))
+        assertEquals("I went to the store.", CorrectionCore.parseModelOutput("'I went to the store.'"))
+        assertEquals("I went to the store.", CorrectionCore.parseModelOutput("“I went to the store.”"))
+        assertEquals("I went to the store.", CorrectionCore.parseModelOutput("`I went to the store.`"))
+    }
+
+    @Test fun parseTakesFirstLineOnly() {
+        assertEquals(
+            "I went to the store.",
+            CorrectionCore.parseModelOutput("I went to the store.\nExplanation: fixed typo")
+        )
+    }
+
+    @Test fun parseEmptyReturnsNull() {
+        assertNull(CorrectionCore.parseModelOutput(""))
+        assertNull(CorrectionCore.parseModelOutput("   "))
+        assertNull(CorrectionCore.parseModelOutput("\n\n"))
+        assertNull(CorrectionCore.parseModelOutput("</think>"))
+        assertNull(CorrectionCore.parseModelOutput("\"\"   "))
+    }
+
+    // ---------------------------------------------------------------
+    // dictionaryHints
+    // ---------------------------------------------------------------
+
+    @Test fun hintsCollectOnlyUnknownWords() {
+        val asked = mutableListOf<String>()
+        val hints = CorrectionCore.dictionaryHints("I am hre at the mment.") { word ->
+            asked += word
+            when (word) {
+                "hre" -> listOf("her", "here")
+                "mment" -> listOf("moment")
+                else -> emptyList()
+            }
+        }
+        assertEquals(listOf("hre", "the", "mment"), asked)
+        assertEquals(mapOf("hre" to listOf("her", "here"), "mment" to listOf("moment")), hints)
+    }
+
+    @Test fun hintsSkipShortWords() {
+        val asked = mutableListOf<String>()
+        CorrectionCore.dictionaryHints("A b am I to do now.") { w -> asked += w; emptyList() }
+        assertEquals(listOf("now"), asked)
+    }
+
+    @Test fun hintsDeduplicateRepeatedWords() {
+        val asked = mutableListOf<String>()
+        CorrectionCore.dictionaryHints("hre hre hre.") { w -> asked += w; listOf("here") }
+        assertEquals(listOf("hre"), asked)
+    }
+
+    @Test fun hintsSurviveThrowingProvider() {
+        val hints = CorrectionCore.dictionaryHints("I am hre at the mment.") { w ->
+            if (w == "hre") throw RuntimeException("boom")
+            if (w == "mment") listOf("moment") else emptyList()
+        }
+        assertEquals(mapOf("mment" to listOf("moment")), hints)
+    }
+
+    @Test fun hintsDanishSentence() {
+        val asked = mutableListOf<String>()
+        val hints = CorrectionCore.dictionaryHints("Jeg ha r en kat.") { w ->
+            asked += w
+            if (w == "kat") listOf("katte", "kats") else emptyList()
+        }
+        assertEquals(listOf("Jeg", "kat"), asked)
+        assertEquals(mapOf("kat" to listOf("katte", "kats")), hints)
+    }
+
+    @Test fun hintsIgnoreDigitsAndPunctuation() {
+        val asked = mutableListOf<String>()
+        CorrectionCore.dictionaryHints("123 abc, def! 456") { w -> asked += w; emptyList() }
+        assertEquals(listOf("abc", "def"), asked)
+    }
+
+    @Test fun hintsEmptyWhenNoWords() {
+        assertTrue(CorrectionCore.dictionaryHints("123 ... 456") { emptyList() }.isEmpty())
+    }
+
+    // ---------------------------------------------------------------
+    // applyHints
+    // ---------------------------------------------------------------
+
+    @Test fun applySingleHint() {
+        assertEquals(
+            "I am here.",
+            CorrectionCore.applyHints("I am hre.", mapOf("hre" to listOf("here")))
+        )
+    }
+
+    @Test fun applyMultipleHints() {
+        assertEquals(
+            "I am here at the moment.",
+            CorrectionCore.applyHints(
+                "I am hre at the mment.",
+                mapOf("hre" to listOf("here"), "mment" to listOf("moment"))
+            )
+        )
+    }
+
+    @Test fun applyHintDoesNotTouchSubstrings() {
+        assertNull(CorrectionCore.applyHints("I am hrehe.", mapOf("hre" to listOf("here"))))
+    }
+
+    @Test fun applyHintReplacesAllOccurrences() {
+        assertEquals(
+            "here and here.",
+            CorrectionCore.applyHints("hre and hre.", mapOf("hre" to listOf("here")))
+        )
+    }
+
+    @Test fun applyHintReturnsNullWhenNothingMatches() {
+        assertNull(CorrectionCore.applyHints("I am here.", mapOf("xyz" to listOf("abc"))))
+    }
+
+    @Test fun applyHintIgnoresEmptyCandidateList() {
+        assertNull(CorrectionCore.applyHints("I am hre.", mapOf("hre" to emptyList())))
+    }
+
+    @Test fun applyHintDanishSentence() {
+        assertEquals(
+            "Jeg kommer ud til børnehave n.",
+            CorrectionCore.applyHints(
+                "Jeg kommer ud til bøtnehave n.",
+                mapOf("bøtnehave" to listOf("børnehave"))
+            )
+        )
+    }
+
+    @Test fun applyHintKeepsPunctuationAndCase() {
+        assertEquals(
+            "See you by the kunde.",
+            CorrectionCore.applyHints(
+                "See you by the kundersrten.",
+                mapOf("kundersrten" to listOf("kunde"))
+            )
+        )
+    }
+
+    // ---------------------------------------------------------------
+    // decideCorrection: full sentence pipeline
+    // ---------------------------------------------------------------
+
+    @Test fun decideUsesModelCorrection() {
+        assertEquals(
+            "I am here at the moment.",
+            CorrectionCore.decideCorrection("I am hre at the mment.", "I am here at the moment.")
+        )
+    }
+
+    @Test fun decideOkGivesNull() {
+        assertNull(CorrectionCore.decideCorrection("Today is a nice day.", "OK"))
+    }
+
+    @Test fun decideOkWithPeriodGivesNull() {
+        assertNull(CorrectionCore.decideCorrection("Today is a nice day.", "OK."))
+    }
+
+    @Test fun decideUnchangedModelGivesNull() {
+        assertNull(CorrectionCore.decideCorrection("Today is a nice day.", "Today is a nice day."))
+    }
+
+    @Test fun decideUnchangedModelIgnoringPunctuationGivesNull() {
+        assertNull(CorrectionCore.decideCorrection("Today is a nice day.", "today is a nice day"))
+    }
+
+    @Test fun decideModelFailureWithNoHintsGivesNull() {
+        assertNull(CorrectionCore.decideCorrection("I am hre at the mment.", null))
+    }
+
+    @Test fun decideFallsBackToHintsWhenModelSaysOk() {
+        assertEquals(
+            "I am here.",
+            CorrectionCore.decideCorrection(
+                "I am hre.",
+                "OK",
+                mapOf("hre" to listOf("here"))
+            )
+        )
+    }
+
+    @Test fun decideFallsBackToHintsWhenModelEchoesInput() {
+        assertEquals(
+            "I am here.",
+            CorrectionCore.decideCorrection(
+                "I am hre.",
+                "I am hre.",
+                mapOf("hre" to listOf("here"))
+            )
+        )
+    }
+
+    @Test fun decideFallsBackToHintsWhenModelFails() {
+        assertEquals(
+            "I am here.",
+            CorrectionCore.decideCorrection(
+                "I am hre.",
+                null,
+                mapOf("hre" to listOf("here"))
+            )
+        )
+    }
+
+    @Test fun decidePrefersModelOverHints() {
+        assertEquals(
+            "I am here right now.",
+            CorrectionCore.decideCorrection(
+                "I am hre right now.",
+                "I am here right now.",
+                mapOf("hre" to listOf("her"))
+            )
+        )
+    }
+
+    @Test fun decideHandlesQuotedModelOutput() {
+        assertEquals(
+            "Jeg har en kat.",
+            CorrectionCore.decideCorrection("Jeg ha r en kat.", "\"Jeg har en kat.\"")
+        )
+    }
+
+    @Test fun decideHandlesThinkBlockOutput() {
+        assertEquals(
+            "Jeg har en kat.",
+            CorrectionCore.decideCorrection("Jeg ha r en kat.", "hmm let me think\n</think>\nJeg har en kat.")
+        )
+    }
+
+    @Test fun decideHintsOnlyAfterOkWithKeepCase() {
+        assertEquals(
+            "See you by the kunde.",
+            CorrectionCore.decideCorrection(
+                "See you by the kundersrten.",
+                "OK",
+                mapOf("kundersrten" to listOf("kunde", "kunder"))
+            )
+        )
+    }
+
+    // ---------------------------------------------------------------
+    // buildPrompt
+    // ---------------------------------------------------------------
+
+    @Test fun promptContainsSystemAndSentence() {
+        val p = CorrectionCore.buildPrompt("I am hre at the mment.")
+        assertTrue(p.contains(CorrectionCore.SYSTEM_PROMPT))
+        assertTrue(p.contains("<|im_start|>system\n"))
+        assertTrue(p.contains("<|im_start|>user\nI am hre at the mment.<|im_end|>"))
+        assertTrue(p.contains("<|im_start|>assistant\n\n\n</think>\n\n"))
+        assertTrue(!p.contains("Dictionary guesses"))
+    }
+
+    @Test fun promptContainsExamples() {
+        val p = CorrectionCore.buildPrompt("Test sentence here.")
+        assertTrue(p.contains("I weent to the stroe yesterday."))
+        assertTrue(p.contains("Jeg ha r en kat."))
+        assertTrue(p.contains("I am happy today."))
+    }
+
+    @Test fun promptWithHintsContainsDictionaryLine() {
+        val p = CorrectionCore.buildPrompt(
+            "See you by the kundersrten.",
+            mapOf("kundersrten" to listOf("kunde", "kunder"))
+        )
+        assertTrue(
+            p.contains(
+                "See you by the kundersrten.\nDictionary guesses for unknown words: kundersrten -> kunde, kunder<|im_end|>"
+            )
+        )
+    }
+
+    @Test fun promptWithMultipleHintsJoinsWithSemicolon() {
+        val p = CorrectionCore.buildPrompt(
+            "I am hre at the mment.",
+            linkedMapOf("hre" to listOf("her", "here"), "mment" to listOf("moment"))
+        )
+        assertTrue(p.contains("hre -> her, here; mment -> moment"))
+    }
+
+    @Test fun promptDisablesThinking() {
+        val p = CorrectionCore.buildPrompt("Test sentence here.")
+        assertTrue(p.trimEnd().endsWith("</think>"))
+    }
+
+    @Test fun systemPromptMentionsLanguageAndNeverUnchanged() {
+        assertTrue(CorrectionCore.SYSTEM_PROMPT.contains("same language"))
+        assertTrue(CorrectionCore.SYSTEM_PROMPT.contains("Never reply with the sentence unchanged"))
+        assertEquals(32, CorrectionCore.MAX_TOKENS)
+    }
+}
