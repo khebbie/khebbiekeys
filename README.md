@@ -1,5 +1,11 @@
 # FUTO Keyboard
 
+> This repository is a personal fork ("KhebbieKeys") of FUTO Keyboard used to
+> experiment with an added sentence-correction feature. The name and
+> applicationId were changed only so it can be installed next to the real FUTO
+> Keyboard on the same phone. It is not a separate keyboard project; see
+> [KHEBBIEKEYS.md](KHEBBIEKEYS.md).
+
 The goal is to make a good modern keyboard that stays offline and doesn't spy on you. This keyboard is a fork of [LatinIME, The Android Open-Source Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME), with significant changes made to it.
 
 Check out the [FUTO Keyboard website](https://keyboard.futo.tech/) for downloads and more information.

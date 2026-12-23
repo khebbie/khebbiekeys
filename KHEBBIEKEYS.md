@@ -1,7 +1,14 @@
 # KhebbieKeys
 
-A personal Android keyboard forked from FUTO Keyboard (`futo-org/android-keyboard`,
-source-available, non-commercial licence — see `LICENSE.md`).
+A personal fork of FUTO Keyboard (`futo-org/android-keyboard`, source-available,
+non-commercial licence — see `LICENSE.md`).
+
+**Not a separate keyboard project.** The only reason for the name and
+applicationId change (`dk.khebbie.khebbiekeys`) is so this fork can be installed
+alongside the real FUTO Keyboard on the same phone — the FUTO app stays my daily
+keyboard, and this build is for experimenting with sentence correction. It is
+not an attempt to make my own keyboard app. FUTO Keyboard is the upstream and
+does the actual work (keyboard, layouts, swipe, suggestions, dictionaries).
 
 It adds a **sentence-level "did you mean" correction** for fat-finger typing:
 when you finish a sentence (by typing `.`, `!`, `?` or by double-spacing, which
