@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crashed_text_email">O KhebbieKeys teve uma falha! Por favor, nos mande um e-mail com um relatório para nos ajudar a resolver isto (keyboard@futo.org)</string>
+  <string name="crashed_text">O KhebbieKeys teve uma falha! Por favor nos envie um relatório para nos ajudar a resolver isto.</string>
+  <string name="crashed_title">Enviador de relatório de falha</string>
+  <string name="crash_report_accept">Enviar relatório</string>
+  <string name="crash_report_reject">Ignorar</string>
+</resources>
