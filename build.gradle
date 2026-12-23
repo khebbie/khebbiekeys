@@ -178,7 +178,9 @@ android {
     useLibrary 'android.test.mock'
 
     defaultConfig {
-        minSdk 24
+        // minSdk 30: NDK r28 passes -Wl,--no-rosegment for API < 30, which makes
+        // Android 16+ reject the libs in its 16 KB page-size compatibility check
+        minSdk 30
         targetSdk 37
         versionName getVersionName()
         versionCode getVersionCode()
@@ -353,7 +355,13 @@ android {
 
     packagingOptions {
         jniLibs {
-            useLegacyPackaging true
+            // Store libs uncompressed and 16 KB aligned so Android 16+ page-size
+            // compatibility checks pass (useLegacyPackaging true made Android 17
+            // show the "not compatible with 16 KB page sizes" dialog)
+            useLegacyPackaging false
+            // libmozc from the FUTO maven repo is the only prebuilt .so still
+            // aligned to 4 KB; Japanese input is unused here.
+            excludes += ["**/libmozc.so"]
         }
     }
 
@@ -379,7 +387,7 @@ android {
 
     packagingOptions {
         jniLibs {
-            useLegacyPackaging = true
+            useLegacyPackaging = false
         }
     }
 }
