@@ -119,6 +119,7 @@ import org.futo.inputmethod.latin.SuggestedWords
 import org.futo.inputmethod.latin.SuggestedWords.SuggestedWordInfo
 import org.futo.inputmethod.latin.SupportsNavbarExtension
 import org.futo.inputmethod.latin.common.Constants
+import org.futo.inputmethod.latin.llm.SentenceCorrector
 import org.futo.inputmethod.latin.settings.Settings
 import org.futo.inputmethod.latin.suggestions.SuggestionStripViewListener
 import org.futo.inputmethod.latin.uix.actions.ActionEditor
@@ -744,9 +745,23 @@ class UixManager(private val latinIME: LatinIME) {
                     },
                     onQuickClipDismiss = { quickClipState.value = null },
                     needToUseExpandableSuggestionUi = needToUseExpandableSuggestionUi,
-                    loading = latinIME.imeManager.isImeLoading()
+                    loading = latinIME.imeManager.isImeLoading(),
+                    correction = SentenceCorrector.pending.value,
+                    onApplyCorrection = { applyPendingCorrection() },
+                    onDismissCorrection = { SentenceCorrector.pending.value = null }
                 )
             }
+        }
+    }
+
+    private fun applyPendingCorrection() {
+        val pending = SentenceCorrector.pending.value ?: return
+        val ime = latinIME.imeManager.getActiveIME(Settings.getInstance().current)
+        val applied = ime.applySentenceCorrection(pending.original, pending.corrected)
+        if (applied) {
+            SentenceCorrector.onCorrectionApplied(pending.corrected)
+        } else {
+            SentenceCorrector.pending.value = null
         }
     }
 

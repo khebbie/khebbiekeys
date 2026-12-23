@@ -17,6 +17,13 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_ANDROID_STL_TYPE c++_static)
 
+# Hide internal symbols so the legacy ggml/llama.cpp in libjni_latinime.so and
+# the modern llama.cpp in libkhebbie_llm.so cannot interpose on each other.
+# JNI entry points stay visible because JNIEXPORT marks them default visibility.
+set(CMAKE_C_VISIBILITY_PRESET hidden)
+set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
+
 # We always use optimization because GGML would otherwise run at an unusable speed
 set(CMAKE_C_FLAGS_RELEASE   "-O3 -DNDEBUG")
 set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
@@ -87,4 +94,42 @@ if(NOT EXT_BUILD)
             jni_latinime_common_static
             log
             dl)
+
+    # ------------------------------------------------------------------
+    # libkhebbie_llm.so: sentence corrector on modern llama.cpp
+    # (the ggml/llama.cpp vendored for FUTO's XLM language model is from 2023
+    #  and cannot load current instruct models)
+    # ------------------------------------------------------------------
+    set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_APP OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_MTMD OFF CACHE BOOL "" FORCE)
+    set(LLAMA_BUILD_HTML OFF CACHE BOOL "" FORCE)
+    set(LLAMA_OPENSSL OFF CACHE BOOL "" FORCE)
+    set(LLAMA_LLGUIDANCE OFF CACHE BOOL "" FORCE)
+    set(LLAMA_SUBPROCESS OFF CACHE BOOL "" FORCE)
+    set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+    set(GGML_CCACHE OFF CACHE BOOL "" FORCE)
+    set(GGML_BACKEND_DL OFF CACHE BOOL "" FORCE)
+    set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+    set(GGML_LLAMAFILE OFF CACHE BOOL "" FORCE)
+    set(GGML_ALL_WARNINGS OFF CACHE BOOL "" FORCE)
+    set(GGML_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(GGML_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(GGML_BUILD_COMMON OFF CACHE BOOL "" FORCE)
+
+    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../third_party/llama.cpp
+                     ${CMAKE_BINARY_DIR}/llama.cpp-build EXCLUDE_FROM_ALL)
+
+    add_library(khebbie_llm SHARED khebbie_llm_jni.cpp)
+    target_link_libraries(khebbie_llm llama ggml log)
+    target_link_options(khebbie_llm PRIVATE -Wl,-Bsymbolic)
+    set_target_properties(khebbie_llm PROPERTIES
+            C_VISIBILITY_PRESET hidden
+            CXX_VISIBILITY_PRESET hidden
+            VISIBILITY_INLINES_HIDDEN ON)
 endif()

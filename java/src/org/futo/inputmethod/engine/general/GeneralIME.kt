@@ -40,6 +40,7 @@ import org.futo.inputmethod.latin.WordComposer
 import org.futo.inputmethod.latin.common.Constants
 import org.futo.inputmethod.latin.common.InputPointers
 import org.futo.inputmethod.latin.inputlogic.InputLogic
+import org.futo.inputmethod.latin.llm.SentenceCorrector
 import org.futo.inputmethod.latin.settings.Settings
 import org.futo.inputmethod.latin.suggestions.SuggestionStripViewAccessor
 import org.futo.inputmethod.latin.uix.SettingsKey
@@ -313,6 +314,7 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
 
     private fun onEventInternal(event: Event, ignoreSuggestionUpdate: Boolean = false) {
         helper.requestCursorUpdate()
+        SentenceCorrector.onUserTyping()
 
         val cursorBefore = inputLogic.mConnection.mExpectedSelStart
 
@@ -372,6 +374,11 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
 
         inputLogic.mConnection.send()
 
+        SentenceCorrector.onTextCommitted(
+            helper.context,
+            inputLogic.mConnection.getTextBeforeCursor(400, 0)
+        )
+
         val cursorAfter = inputLogic.mConnection.mExpectedSelStart
 
         inputLogic.afterEventCursorDelta(cursorBefore, cursorAfter - cursorBefore)
@@ -396,6 +403,18 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
     }
 
     override fun onEvent(event: Event) = onEventInternal(event)
+
+    override fun applySentenceCorrection(original: String, corrected: String): Boolean {
+        val conn = inputLogic.mConnection
+        val before = conn.getTextBeforeCursor(original.length + 4, 0)?.toString() ?: return false
+        val trimmed = before.trimEnd()
+        if (!trimmed.endsWith(original)) return false
+        val trailing = before.length - trimmed.length
+        conn.deleteTextBeforeCursor(original.length + trailing)
+        conn.commitText(corrected + if (trailing > 0) " ".repeat(trailing) else "", 1)
+        conn.send()
+        return true
+    }
 
     override fun onGetSuggestedWords(
         suggestedWords: SuggestedWords,

@@ -118,6 +118,7 @@ import org.futo.inputmethod.latin.SuggestedWords.SuggestedWordInfo
 import org.futo.inputmethod.latin.SuggestedWords.SuggestedWordInfo.KIND_EMOJI_SUGGESTION
 import org.futo.inputmethod.latin.SuggestedWords.SuggestedWordInfo.KIND_TYPED
 import org.futo.inputmethod.latin.SuggestionBlacklist
+import org.futo.inputmethod.latin.llm.PendingCorrection
 import org.futo.inputmethod.latin.common.Constants
 import org.futo.inputmethod.latin.suggestions.SuggestionStripViewListener
 import org.futo.inputmethod.latin.uix.actions.FavoriteActions
@@ -367,6 +368,39 @@ fun RowScope.SuggestionItem(words: SuggestedWords, idx: Int, isPrimary: Boolean,
                     AutoFitText(word, style = textStyle, modifier = modifier)
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable fun RowScope.CorrectionChip(
+    correction: PendingCorrection,
+    onApply: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val color = LocalKeyboardScheme.current.onSurface
+
+    Box(
+        modifier = Modifier
+            .weight(1.0f)
+            .fillMaxHeight()
+            .combinedClickable(
+                enabled = true,
+                onClick = onApply,
+                onLongClick = onDismiss
+            )
+            .padding(horizontal = 6.dp)
+            .testTag("CorrectionChip"),
+    ) {
+        CompositionLocalProvider(LocalContentColor provides color) {
+            AutoFitText(
+                '\u2713' + " " + correction.corrected,
+                style = suggestionStylePrimary.copy(color = color),
+                modifier = Modifier
+                    .align(Center)
+                    .padding(2.dp)
+                    .testTag("CorrectionChipText")
+            )
         }
     }
 }
@@ -825,6 +859,9 @@ fun ActionBar(
     onQuickClipDismiss: () -> Unit = {},
     needToUseExpandableSuggestionUi: Boolean = false,
     loading: Boolean = false,
+    correction: PendingCorrection? = null,
+    onApplyCorrection: () -> Unit = {},
+    onDismissCorrection: () -> Unit = {},
 ) {
     val view = LocalView.current
     val context = LocalContext.current
@@ -899,6 +936,8 @@ fun ActionBar(
                             && inlineSuggestions.isNotEmpty()
                         ) {
                             InlineSuggestions(inlineSuggestions)
+                        } else if (correction != null) {
+                            CorrectionChip(correction, onApplyCorrection, onDismissCorrection)
                         } else if(quickClipState != null) {
                             QuickClipView(quickClipState, onQuickClipDismiss)
                         } else if (words != null) {

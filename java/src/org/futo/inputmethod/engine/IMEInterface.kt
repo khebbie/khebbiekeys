@@ -102,6 +102,13 @@ interface IMEInterface {
      */
     fun getCurrentAutoCapsState(): Int = Constants.TextUtils.CAP_MODE_OFF
 
+    /**
+     * Replace the last committed sentence [original] with [corrected].
+     * Used by the KhebbieKeys sentence-correction chip.
+     * Returns true when the replacement was applied.
+     */
+    fun applySentenceCorrection(original: String, corrected: String): Boolean = false
+
     @UsedForTesting
     fun recycle() { }
 }
