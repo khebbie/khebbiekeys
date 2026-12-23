@@ -39,6 +39,9 @@ import org.futo.inputmethod.latin.SuggestionBlacklist
 import org.futo.inputmethod.latin.WordComposer
 import org.futo.inputmethod.latin.common.Constants
 import org.futo.inputmethod.latin.common.InputPointers
+import org.futo.inputmethod.latin.common.StringUtils
+import org.futo.inputmethod.latin.settings.SettingsValuesForSuggestion
+import org.futo.inputmethod.latin.utils.SuggestionResults
 import org.futo.inputmethod.latin.inputlogic.InputLogic
 import org.futo.inputmethod.latin.llm.SentenceCorrector
 import org.futo.inputmethod.latin.settings.Settings
@@ -375,7 +378,8 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
 
         SentenceCorrector.onTextCommitted(
             helper.context,
-            inputLogic.mConnection.getTextBeforeCursor(400, 0)
+            inputLogic.mConnection.getTextBeforeCursor(400, 0),
+            ::getDictionaryWordSuggestions
         )
 
         val cursorAfter = inputLogic.mConnection.mExpectedSelStart
@@ -402,6 +406,36 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
     }
 
     override fun onEvent(event: Event) = onEventInternal(event)
+
+    private val spellCheckSettings = SettingsValuesForSuggestion(true, false)
+
+    /** Dictionary suggestions for a word not present in the active dictionary. */
+    private fun getDictionaryWordSuggestions(word: String): List<String> {
+        return try {
+            val dict = dictionaryFacilitator
+            if (dict.isValidSpellingWord(word)) return emptyList()
+            val kbd = helper.keyboardSwitcher.keyboard ?: return emptyList()
+            val composer = WordComposer()
+            val codePoints = StringUtils.toCodePointArray(word.lowercase())
+            val coordinates = kbd.getCoordinates(codePoints)
+            composer.setComposingWord(codePoints, coordinates)
+            val results: SuggestionResults = dict.getSuggestionResults(
+                composer.composedDataSnapshot,
+                NgramContext.EMPTY_PREV_WORDS_INFO,
+                kbd,
+                spellCheckSettings,
+                -1,
+                SuggestedWords.INPUT_STYLE_TYPING
+            )
+            results.mapNotNull { it?.mWord }
+                .filter { it.isNotBlank() && !it.equals(word, ignoreCase = true) }
+                .distinct()
+                .take(3)
+        } catch (t: Throwable) {
+            Log.e("KhebbieKeys", "dictionary suggestions failed", t)
+            emptyList()
+        }
+    }
 
     override fun applySentenceCorrection(original: String, corrected: String): Boolean {
         val conn = inputLogic.mConnection

@@ -77,7 +77,11 @@ object SentenceCorrector {
      * Called after an input event has been committed to the editor.
      * [textBeforeCursor] is the text ending at the cursor.
      */
-    fun onTextCommitted(context: Context, textBeforeCursor: CharSequence?) {
+    fun onTextCommitted(
+        context: Context,
+        textBeforeCursor: CharSequence?,
+        wordSuggestions: (String) -> List<String> = { emptyList() }
+    ) {
         if (textBeforeCursor == null) return
         val sentence = extractFinishedSentence(textBeforeCursor.toString()) ?: return
         if (sentence == lastCheckedSentence) return
@@ -85,6 +89,7 @@ object SentenceCorrector {
 
         lastCheckedSentence = sentence
         val ctx = context.applicationContext
+        val hints = dictionaryHints(sentence, wordSuggestions)
 
         mainHandler.post {
             pending.value = null
@@ -92,11 +97,16 @@ object SentenceCorrector {
         }
 
         scope.launch {
-            val corrected = try {
-                correctSentence(ctx, sentence)
+            var corrected = try {
+                correctSentence(ctx, sentence, hints)
             } catch (t: Throwable) {
                 Log.e(TAG, "correction failed", t)
                 null
+            }
+
+            // If the model gave up on a sentence with dictionary hits, apply the dictionary guesses directly
+            if ((corrected == null || isSameSentence(corrected, sentence) || corrected.equals("OK", ignoreCase = true)) && hints.isNotEmpty()) {
+                corrected = applyHints(sentence, hints)
             }
 
             if (corrected != null && !isSameSentence(corrected, sentence) && !corrected.equals("OK", ignoreCase = true)) {
@@ -140,17 +150,50 @@ object SentenceCorrector {
         return handle
     }
 
-    private fun buildPrompt(sentence: String): String =
-            "<|im_start|>system\n" + SYSTEM_PROMPT + "<|im_end|>\n" +
-                    "<|im_start|>user\n" + sentence + "<|im_end|>\n" +
-                    "<|im_start|>assistant\n\n\n" + "</think>\n\n"
+    private fun buildPrompt(sentence: String, hints: Map<String, List<String>>): String {
+        var user = sentence
+        if (hints.isNotEmpty()) {
+            user += "\nDictionary guesses for unknown words: " +
+                    hints.entries.joinToString("; ") { (word, cands) -> "$word -> ${cands.joinToString(", ")}" }
+        }
+        return "<|im_start|>system\n" + SYSTEM_PROMPT + "<|im_end|>\n" +
+                "<|im_start|>user\n" + user + "<|im_end|>\n" +
+                "<|im_start|>assistant\n\n\n" + "</think>\n\n"
+    }
 
-    private fun correctSentence(context: Context, sentence: String): String? {
+    private fun dictionaryHints(sentence: String, wordSuggestions: (String) -> List<String>): Map<String, List<String>> {
+        val words = Regex("[\\p{L}]+").findAll(sentence)
+            .map { it.value }
+            .filter { it.length >= 3 }
+            .distinct()
+        val out = LinkedHashMap<String, List<String>>()
+        for (w in words) {
+            val guesses = try { wordSuggestions(w) } catch (t: Throwable) { emptyList() }
+            if (guesses.isNotEmpty()) out[w] = guesses
+        }
+        return out
+    }
+
+    private fun applyHints(sentence: String, hints: Map<String, List<String>>): String? {
+        var out = sentence
+        var changed = false
+        for ((word, cands) in hints) {
+            val best = cands.firstOrNull() ?: continue
+            val re = Regex("(?<![\\p{L}])" + Regex.escape(word) + "(?![\\p{L}])")
+            if (re.containsMatchIn(out)) {
+                out = re.replace(out, best)
+                changed = true
+            }
+        }
+        return if (changed) out else null
+    }
+
+    private fun correctSentence(context: Context, sentence: String, hints: Map<String, List<String>>): String? {
         val h = ensureModel(context)
         if (h == 0L) return null
 
         val started = System.currentTimeMillis()
-        val raw = KhebbieLlm.nativeGenerate(h, buildPrompt(sentence), MAX_TOKENS) ?: return null
+        val raw = KhebbieLlm.nativeGenerate(h, buildPrompt(sentence, hints), MAX_TOKENS) ?: return null
         Log.i(TAG, "generated in ${System.currentTimeMillis() - started} ms: $raw")
         return parseModelOutput(raw)
     }
