@@ -96,6 +96,16 @@ class ModelSentenceTest {
         assertEquals("I went to the store yesterday.", runPipeline(sentence))
     }
 
+    @Test fun correctsSecondSentenceTypedAfterFirst() {
+        assertEquals("I went to the store yesterday.", runPipeline("I weent to the stroe yesterday."))
+        assertEquals("I am here at the moment.", runPipeline("I am hre at the mment."))
+        // second sentence of a longer text is the one that gets analysed
+        val text = "The cat is sleeping on the sofa. I weent to the stroe yesterday."
+        val second = CorrectionCore.extractFinishedSentence(text)!!
+        assertEquals("I weent to the stroe yesterday.", second)
+        assertEquals("I went to the store yesterday.", runPipeline(second))
+    }
+
     @Test fun keepsDanishLanguage() {
         val result = runPipeline("jeg komme r ud til bøtnehav en.")
         assertNotNull(result)

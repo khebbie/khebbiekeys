@@ -70,6 +70,13 @@ object CorrectionCore {
         return sentence
     }
 
+    /**
+     * A correction chip is only valid while its sentence is still the text right
+     * before the cursor. Once the user types past it, the chip is stale.
+     */
+    fun isChipStillApplicable(textBeforeCursor: String, original: String): Boolean =
+        textBeforeCursor.trimEnd().endsWith(original)
+
     /** True when the two sentences are equal ignoring case, punctuation and whitespace. */
     fun isSameSentence(a: String, b: String): Boolean {
         fun norm(s: String) = s.lowercase()

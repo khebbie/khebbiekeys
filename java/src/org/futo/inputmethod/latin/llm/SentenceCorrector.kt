@@ -33,6 +33,13 @@ object SentenceCorrector {
     private var loadFailed = false
     private var lastCheckedSentence: String? = null
 
+    /** Incremented for every new check; results from older checks are dropped. */
+    private var generation = 0
+
+    /** Latest text before the cursor, used to drop results the user has typed past. */
+    @Volatile
+    private var lastText: String = ""
+
     fun modelFile(context: Context): File? {
         val candidates = listOfNotNull(
             context.getExternalFilesDir(null)?.resolve(CorrectionCore.MODEL_FILE_NAME),
@@ -49,7 +56,16 @@ object SentenceCorrector {
         wordSuggestions: (String) -> List<String> = { emptyList() }
     ) {
         if (textBeforeCursor == null) return
-        val sentence = CorrectionCore.extractFinishedSentence(textBeforeCursor.toString()) ?: return
+        val text = textBeforeCursor.toString()
+        lastText = text
+
+        // Drop a chip whose sentence the user has typed past
+        val shown = pending.value
+        if (shown != null && !CorrectionCore.isChipStillApplicable(text, shown.original)) {
+            mainHandler.post { pending.value = null }
+        }
+
+        val sentence = CorrectionCore.extractFinishedSentence(text) ?: return
         if (sentence == lastCheckedSentence) return
         if (!isAvailable(context)) return
 
@@ -58,6 +74,7 @@ object SentenceCorrector {
         val hints = CorrectionCore.dictionaryHints(sentence, wordSuggestions)
         if (hints.isNotEmpty()) Log.i(TAG, "dictionary hints: $hints")
 
+        val gen = ++generation
         mainHandler.post {
             pending.value = null
             busy.value = true
@@ -69,6 +86,17 @@ object SentenceCorrector {
             } catch (t: Throwable) {
                 Log.e(TAG, "correction failed", t)
                 null
+            }
+
+            // Drop results superseded by a newer check or typed past by the user
+            if (gen != generation) {
+                Log.i(TAG, "dropped stale result for: $sentence")
+                return@launch
+            }
+            if (!CorrectionCore.isChipStillApplicable(lastText, sentence)) {
+                Log.i(TAG, "dropped result, user typed on: $sentence")
+                mainHandler.post { busy.value = false }
+                return@launch
             }
 
             val corrected = CorrectionCore.decideCorrection(sentence, modelOutput, hints)
@@ -84,8 +112,12 @@ object SentenceCorrector {
     }
 
     fun onCorrectionApplied(corrected: String) {
+        generation++
         lastCheckedSentence = corrected
-        mainHandler.post { pending.value = null }
+        mainHandler.post {
+            pending.value = null
+            busy.value = false
+        }
     }
 
     private fun ensureModel(context: Context): Long {

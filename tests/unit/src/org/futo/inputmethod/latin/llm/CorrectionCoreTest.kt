@@ -148,6 +148,30 @@ class CorrectionCoreTest {
     }
 
     // ---------------------------------------------------------------
+    // isChipStillApplicable
+    // ---------------------------------------------------------------
+
+    @Test fun chipAppliesAtEndOfText() {
+        assertTrue(CorrectionCore.isChipStillApplicable("I am hre.", "I am hre."))
+        assertTrue(CorrectionCore.isChipStillApplicable("First one here. I am hre. ", "I am hre."))
+        assertTrue(CorrectionCore.isChipStillApplicable("I am hre.\n", "I am hre."))
+    }
+
+    @Test fun chipIsStaleAfterTypingOn() {
+        assertTrue(!CorrectionCore.isChipStillApplicable("I am hre. See", "I am hre."))
+        assertTrue(!CorrectionCore.isChipStillApplicable("I am hre. s", "I am hre."))
+    }
+
+    @Test fun chipIsStaleAfterCorrectionApplied() {
+        // After applying, the original is no longer in the text
+        assertTrue(!CorrectionCore.isChipStillApplicable("I am here. ", "I am hre."))
+    }
+
+    @Test fun chipStaysWhileOnlyTrailingSpaceTyped() {
+        assertTrue(CorrectionCore.isChipStillApplicable("I am hre.  ", "I am hre."))
+    }
+
+    // ---------------------------------------------------------------
     // isSameSentence
     // ---------------------------------------------------------------
 
