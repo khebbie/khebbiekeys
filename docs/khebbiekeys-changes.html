@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KhebbieKeys — what changed from FUTO Keyboard</title>
+<style>
+  :root {
+    --bg: #14110f; --panel: #1f1a17; --panel2: #2a2320; --text: #f3ece4;
+    --muted: #b9aa9c; --accent: #f6b95a; --accent2: #ffd28a; --line: #3a312c;
+    --good: #8fce8f; --bad: #e08d8d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 17px/1.6 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 48px 24px 80px; }
+  header h1 { font-size: 2.3rem; margin: 0 0 8px; letter-spacing: -0.02em; }
+  header p.lead { color: var(--muted); font-size: 1.1rem; margin: 0 0 6px; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px;
+          background: var(--panel2); color: var(--accent); font-size: 0.8rem;
+          letter-spacing: 0.03em; text-transform: uppercase; margin-bottom: 18px; }
+  h2 { margin: 56px 0 12px; font-size: 1.45rem; border-bottom: 1px solid var(--line);
+       padding-bottom: 8px; }
+  h3 { margin: 28px 0 6px; font-size: 1.05rem; color: var(--accent2); }
+  p { margin: 10px 0; }
+  a { color: var(--accent2); }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+                font-size: 0.88em; background: var(--panel2); padding: 1px 5px;
+                border-radius: 4px; color: var(--accent2); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+           gap: 14px; margin: 18px 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+          padding: 14px 16px; }
+  .card h4 { margin: 0 0 4px; font-size: 1rem; color: var(--accent); }
+  .card p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+  figure { margin: 18px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+             gap: 18px; align-items: start; }
+  .gallery figure { margin: 0; }
+  .gallery img { width: 100%; border-radius: 14px; border: 1px solid var(--line);
+                 display: block; }
+  .shot img { max-width: 420px; width: 100%; border-radius: 14px;
+              border: 1px solid var(--line); display: block; }
+  figcaption { color: var(--muted); font-size: 0.86rem; margin-top: 8px; }
+  figcaption b { color: var(--text); font-weight: 600; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+          padding: 8px 12px; font-size: 0.9rem; }
+  .step b { color: var(--accent); }
+  .arrow { color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 0.93rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line);
+           vertical-align: top; }
+  th { color: var(--accent); font-weight: 600; }
+  .ok { color: var(--good); } .no { color: var(--bad); }
+  ul { margin: 8px 0; padding-left: 22px; } li { margin: 4px 0; }
+  .note { background: var(--panel); border-left: 3px solid var(--accent);
+          padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0;
+          color: var(--muted); }
+  .note b { color: var(--text); }
+  footer { margin-top: 64px; color: var(--muted); font-size: 0.86rem;
+           border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="pill">Personal fork · non-commercial</div>
+  <h1>KhebbieKeys</h1>
+  <p class="lead">What changed from FUTO Keyboard — a local-LLM sentence corrector for fat-finger typos.</p>
+  <p style="color:var(--muted);font-size:0.92rem">Fork of
+    <a href="https://github.com/futo-org/android-keyboard">futo-org/android-keyboard</a>,
+    pushed to <a href="https://github.com/khebbie/khebbiekeys">khebbie/khebbiekeys</a>.
+    FUTO Keyboard does all the keyboard work; everything below is on top of it.</p>
+</header>
+
+<h2>Why the name change</h2>
+<p>The name and applicationId (<code>dk.khebbie.khebbiekeys</code>) exist only so this
+build can be installed <b>next to</b> the real FUTO Keyboard on the same phone.
+It is not a separate keyboard project, and the FUTO app stays the daily keyboard.</p>
+
+<h2>The feature: sentence correction</h2>
+<p>FUTO already fixes single words; this adds a check when a <b>sentence</b> ends
+(typed <code>.</code> <code>!</code> <code>?</code>, or double-space which FUTO turns
+into <code>.&nbsp;</code>). A small local LLM runs on the phone and proposes a fix
+as a chip in the suggestion strip. Nothing is rewritten silently.</p>
+
+<div class="flow">
+  <span class="step"><b>1.</b> sentence ends</span><span class="arrow">→</span>
+  <span class="step"><b>2.</b> dictionary hints for unknown words</span><span class="arrow">→</span>
+  <span class="step"><b>3.</b> Qwen3.5-0.8B on-device (~1.8 s)</span><span class="arrow">→</span>
+  <span class="step"><b>4.</b> chip: changed words only</span><span class="arrow">→</span>
+  <span class="step"><b>5.</b> tap to apply, Undo for 8 s</span>
+</div>
+
+<div class="gallery">
+  <figure>
+    <img src="images/chip-new-diff.jpg" alt="Chip showing hre → here with a dismiss X">
+    <figcaption><b>Chip after a sentence ends.</b> Only the change is shown
+      (<code>hre → here</code>) plus a ✕ to dismiss. A chip is only shown when the
+      sentence stays untouched; typing on clears it immediately.</figcaption>
+  </figure>
+  <figure>
+    <img src="images/chip-undo.jpg" alt="Sentence applied, strip shows Undo">
+    <figcaption><b>Tap applies the correction.</b> The strip then offers
+      <b>Undo</b> for 8 seconds, which restores the original sentence.</figcaption>
+  </figure>
+  <figure>
+    <img src="images/chip-cleared.jpg" alt="Typing the next character clears the chip and shows word suggestions">
+    <figcaption><b>Typing the next sentence clears the chip</b> — word suggestions
+      take the strip back. No stale chip hangs around.</figcaption>
+  </figure>
+</div>
+
+<h3>The chip before this pass</h3>
+<figure class="shot">
+  <img src="images/chip-old-full-sentence.jpg" alt="Old chip showing the full corrected sentence">
+  <figcaption>The first version showed the whole corrected sentence (here
+    <code>✓ I am here.</code>). In the one-line strip a long sentence got squeezed
+    until it was unreadable, the ✓ looked like an applied result, and nothing showed
+    <i>what</i> had changed. Fixed: word-level diff label, no checkmark, ✕ button,
+    undo, "Checking…" while the model runs, and two-word sentences are checked too.</figcaption>
+</figure>
+
+<h3>How the correction is decided</h3>
+<ul>
+  <li><b>Trigger</b>: sentence terminator at the cursor, at least 2 words (≥6 chars).</li>
+  <li><b>Dictionary word-level pass</b>: every word is checked against the keyboard's
+      own dictionary (Danish is now bundled: <code>main_da.dict</code>, 178k entries).
+      Unknown words get the top-3 closest dictionary guesses.</li>
+  <li><b>LLM sentence-level pass</b>: <code>Qwen3.5-0.8B Q4_K_M</code> (533 MB GGUF) with
+      dictionary guesses in the prompt; prompt auto-detects the language (English and
+      Danish examples) and says "never reply unchanged".</li>
+  <li><b>Fallback</b>: if the model gives up on a sentence with dictionary guesses,
+      the top guess is applied directly.</li>
+  <li><b>No-op filter</b>: corrections that only change case, punctuation or whitespace
+      are dropped; stale results (user typed on, or a newer sentence started) are dropped.</li>
+</ul>
+
+<h2>Installing next to FUTO</h2>
+<figure class="shot">
+  <img src="images/pagesize-dialog.jpg" alt="Android 17 16 KB page size incompatibility dialog" style="max-width:360px">
+  <figcaption><b>The error dialog when opening the app.</b> Android 17's 16&nbsp;KB
+    page-size compatibility check rejected every native library. Cause: NDK r28 adds
+    <code>-Wl,--no-rosegment</code> when <code>minSdk &lt; 30</code>. Fixed by raising
+    <code>minSdk</code> to 30, storing libs uncompressed + 16&nbsp;KB aligned
+    (<code>useLegacyPackaging false</code>) and excluding the 4&nbsp;KB-aligned
+    <code>libmozc.so</code>. Verified gone on the phone.</figcaption>
+</figure>
+
+<h2>Branding</h2>
+<div class="gallery">
+  <figure>
+    <img src="images/original-futo-keyboard.jpg" alt="Original FUTO keyboard">
+    <figcaption><b>Original FUTO Keyboard</b> as shipped — all keyboard features
+      (layouts, swipe, suggestions, voice) are untouched.</figcaption>
+  </figure>
+  <figure>
+    <img src="images/setup-khebbiekeys.jpg" alt="KhebbieKeys setup screen with KhebbieKeys wordmark">
+    <figcaption><b>Setup screen after rebranding.</b> FUTO logo replaced by the
+      KhebbieKeys wordmark, "Please select KhebbieKeys as your active input method",
+      new launcher icon (dark rounded square with a K), IME name in all locales.</figcaption>
+  </figure>
+</div>
+
+<h2>Under the hood</h2>
+<table>
+  <tr><th>Piece</th><th>Where</th></tr>
+  <tr><td>Pure logic (no Android): sentence extraction, diff label, hints, prompt, decision</td><td><code>java/src/.../latin/llm/CorrectionCore.kt</code></td></tr>
+  <tr><td>Android glue: model load, coroutine, generation counter, state</td><td><code>java/src/.../latin/llm/SentenceCorrector.kt</code></td></tr>
+  <tr><td>JNI bridge + native build</td><td><code>native/jni/khebbie_llm_jni.cpp</code>, <code>native/jni/CMakeLists.txt</code></td></tr>
+  <tr><td>Modern llama.cpp (a second, current copy — FUTO's 2023 snapshot cannot load current models)</td><td><code>native/third_party/llama.cpp</code>, built as <code>libkhebbie_llm.so</code> with hidden symbols + <code>-Bsymbolic</code></td></tr>
+  <tr><td>Hook in the IME event loop, dictionary suggestions, apply/undo replacement</td><td><code>engine/general/GeneralIME.kt</code></td></tr>
+  <tr><td>Chip UI in suggestion strip</td><td><code>uix/ActionBar.kt</code>, <code>uix/UixManager.kt</code></td></tr>
+  <tr><td>Danish dictionary</td><td><code>java/res/raw/main_da.dict</code></td></tr>
+  <tr><td>App id / label / icons / minSdk / packaging</td><td><code>build.gradle</code>, <code>java/res/values/strings-appname.xml</code>, mipmaps</td></tr>
+</table>
+
+<h2>Tests</h2>
+<p>Run with <code>tools/khebbiekeys-tests/run_tests.sh</code>; model tests are skipped
+if the model file is missing (<code>tools/khebbiekeys-tests/get_model.sh</code> downloads
+and verifies it).</p>
+<table>
+  <tr><th>Suite</th><th>Count</th><th>Covers</th></tr>
+  <tr><td><code>CorrectionCoreTest</code></td><td>79</td><td>JVM, no model: sentence extraction (quotes, emoji, abbreviations, ellipsis, multi-sentence, Danish, decimals), chip applicability, chip diff label, model output parsing, dictionary hints, prompt building, decision</td></tr>
+  <tr><td><code>ModelSentenceTest</code></td><td>9</td><td>Real Qwen3.5-0.8B via host llama.cpp runner: English/Danish typo sentences, wrong spacing, dictionary-hint path, clean sentences → no chip, second sentence after first</td></tr>
+  <tr><td><code>SentenceCorpusTest</code></td><td>1 (60 sentences)</td><td>50 fat-finger typos (30 en + 20 da) + 10 clean, fixed-seed generator using keyboard-adjacency mutations; asserts ≥50% typo fix rate and ≥80% no-chip on clean sentences (currently 62% / 90%)</td></tr>
+</table>
+<p class="ok">All 89 tests pass.</p>
+
+<h2>Try it</h2>
+<ol>
+  <li>Install the APK: <code>adb install -r -t futo-keyboard-unstable-debug.apk</code> (uses a separate appId, FUTO stays installed).</li>
+  <li>Push the model: <code>tools/khebbiekeys-tests/get_model.sh --push</code>.</li>
+  <li>Switch keyboard to <b>KhebbieKeys</b>. Type ≥2 words, end with <code>.</code> or double-space.</li>
+  <li>When the chip appears (<code>hre → here</code>), tap to apply; Undo restores; ✕ or long-press dismisses.</li>
+</ol>
+
+<footer>
+  KhebbieKeys is a personal, non-commercial fork of FUTO Keyboard
+  (FUTO Source First Licence 1.1 / see the fork's <code>LICENSE.md</code>).
+  Screenshots taken on an Android 16 x86_64 emulator and a Pixel 8 Pro (Android 17).
+</footer>
+
+</div>
+</body>
+</html>
