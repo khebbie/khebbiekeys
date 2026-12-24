@@ -61,11 +61,11 @@ object CorrectionCore {
         while (start < end && text[start].isWhitespace()) start++
 
         val sentence = text.substring(start, tail + 1).trim()
-        if (sentence.length < 5) return null
+        if (sentence.length < 6) return null
 
-        // Require at least three words so a stray double-space costs nothing
+        // Require at least two words so a stray dot/space costs nothing
         val words = sentence.split(Regex("\\s+")).filter { it.isNotEmpty() }
-        if (words.size < 3) return null
+        if (words.size < 2) return null
 
         return sentence
     }
@@ -162,6 +162,30 @@ object CorrectionCore {
         }
         return null
     }
+
+    /**
+     * Short label for the correction chip: only the changed words when possible
+     * ("kundersrten → kunde"), otherwise a shortened corrected sentence.
+     * Long sentences squeezed into the single-line strip become unreadable.
+     */
+    fun chipLabel(original: String, corrected: String, maxLen: Int = 34): String {
+        val a = original.trim().split(Regex("\\s+"))
+        val b = corrected.trim().split(Regex("\\s+"))
+        fun core(w: String) = w.trim { !it.isLetterOrDigit() }
+        if (a.size == b.size) {
+            val diffs = a.indices
+                .filter { core(a[it]) != core(b[it]) }
+                .map { core(a[it]) to core(b[it]) }
+            if (diffs.size in 1..2 && diffs.all { it.first.isNotEmpty() && it.second.isNotEmpty() }) {
+                val label = diffs.joinToString("  ·  ") { (was, now) -> "${clip(was, 16)} → ${clip(now, 16)}" }
+                if (label.length <= maxLen * 2) return label
+            }
+        }
+        val t = corrected.trim()
+        return if (t.length <= maxLen) t else t.take(maxLen - 1).trimEnd() + "…"
+    }
+
+    private fun clip(s: String, n: Int) = if (s.length <= n) s else s.take(n - 1) + "…"
 
     /** Builds the Qwen chat prompt with thinking disabled. */
     fun buildPrompt(sentence: String, hints: Map<String, List<String>> = emptyMap()): String {

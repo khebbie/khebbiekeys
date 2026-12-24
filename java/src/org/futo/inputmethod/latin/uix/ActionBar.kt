@@ -38,6 +38,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -46,8 +47,8 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -118,6 +119,7 @@ import org.futo.inputmethod.latin.SuggestedWords.SuggestedWordInfo
 import org.futo.inputmethod.latin.SuggestedWords.SuggestedWordInfo.KIND_EMOJI_SUGGESTION
 import org.futo.inputmethod.latin.SuggestedWords.SuggestedWordInfo.KIND_TYPED
 import org.futo.inputmethod.latin.SuggestionBlacklist
+import org.futo.inputmethod.latin.llm.CorrectionCore
 import org.futo.inputmethod.latin.llm.PendingCorrection
 import org.futo.inputmethod.latin.common.Constants
 import org.futo.inputmethod.latin.suggestions.SuggestionStripViewListener
@@ -379,28 +381,48 @@ fun RowScope.SuggestionItem(words: SuggestedWords, idx: Int, isPrimary: Boolean,
     onDismiss: () -> Unit
 ) {
     val color = LocalKeyboardScheme.current.onSurface
+    val label = if (correction.isUndo) "Undo" else CorrectionCore.chipLabel(correction.original, correction.corrected)
 
-    Box(
+    Row(
         modifier = Modifier
             .weight(1.0f)
             .fillMaxHeight()
-            .combinedClickable(
-                enabled = true,
-                onClick = onApply,
-                onLongClick = onDismiss
-            )
-            .padding(horizontal = 6.dp)
             .testTag("CorrectionChip"),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        CompositionLocalProvider(LocalContentColor provides color) {
-            AutoFitText(
-                '\u2713' + " " + correction.corrected,
-                style = suggestionStylePrimary.copy(color = color),
-                modifier = Modifier
-                    .align(Center)
-                    .padding(2.dp)
-                    .testTag("CorrectionChipText")
-            )
+        Box(
+            modifier = Modifier
+                .weight(1.0f)
+                .fillMaxHeight()
+                .combinedClickable(
+                    enabled = true,
+                    onClick = onApply,
+                    onLongClick = onDismiss
+                )
+                .padding(horizontal = 6.dp),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides color) {
+                Text(
+                    label,
+                    style = suggestionStylePrimary.copy(color = color),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .align(Center)
+                        .padding(2.dp)
+                        .testTag("CorrectionChipText")
+                )
+            }
+        }
+        Box(
+            modifier = Modifier
+                .width(36.dp)
+                .fillMaxHeight()
+                .clickable(onClick = onDismiss)
+                .testTag("CorrectionChipDismiss"),
+            contentAlignment = Center
+        ) {
+            Text("\u2715", style = suggestionStyleAlternative)
         }
     }
 }
@@ -860,6 +882,7 @@ fun ActionBar(
     needToUseExpandableSuggestionUi: Boolean = false,
     loading: Boolean = false,
     correction: PendingCorrection? = null,
+    checking: Boolean = false,
     onApplyCorrection: () -> Unit = {},
     onDismissCorrection: () -> Unit = {},
 ) {
@@ -938,6 +961,10 @@ fun ActionBar(
                             InlineSuggestions(inlineSuggestions)
                         } else if (correction != null) {
                             CorrectionChip(correction, onApplyCorrection, onDismissCorrection)
+                        } else if (checking && (words == null || words.isEmpty)) {
+                            Box(modifier = Modifier.weight(1.0f).fillMaxHeight(), contentAlignment = Center) {
+                                Text("Checking…", style = suggestionStyleAlternative)
+                            }
                         } else if(quickClipState != null) {
                             QuickClipView(quickClipState, onQuickClipDismiss)
                         } else if (words != null) {

@@ -79,6 +79,9 @@ sentence, long-press (or type anything) to dismiss.
 If the keyboard does not appear after reinstalling, force-stop the app and
 re-run `ime enable`/`ime set` (the system sometimes keeps a stale binding).
 
+## UX review
+See `docs/ux-review.md` for the state machine, findings and their status.
+
 ## Tests
 
 ```bash

@@ -747,6 +747,7 @@ class UixManager(private val latinIME: LatinIME) {
                     needToUseExpandableSuggestionUi = needToUseExpandableSuggestionUi,
                     loading = latinIME.imeManager.isImeLoading(),
                     correction = SentenceCorrector.pending.value,
+                    checking = SentenceCorrector.busy.value,
                     onApplyCorrection = { applyPendingCorrection() },
                     onDismissCorrection = { SentenceCorrector.pending.value = null }
                 )
@@ -759,7 +760,7 @@ class UixManager(private val latinIME: LatinIME) {
         val ime = latinIME.imeManager.getActiveIME(Settings.getInstance().current)
         val applied = ime.applySentenceCorrection(pending.original, pending.corrected)
         if (applied) {
-            SentenceCorrector.onCorrectionApplied(pending.corrected)
+            SentenceCorrector.onCorrectionApplied(pending)
         } else {
             SentenceCorrector.pending.value = null
         }

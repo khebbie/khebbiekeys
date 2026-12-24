@@ -13,6 +13,37 @@ class CorrectionCoreTest {
     // extractFinishedSentence: sentences
     // ---------------------------------------------------------------
 
+    @Test fun chipLabelShowsOnlyChangedWord() {
+        assertEquals(
+            "kundersrten → kunde",
+            CorrectionCore.chipLabel("See you by the kundersrten.", "See you by the kunde.")
+        )
+        assertEquals(
+            "hre → here",
+            CorrectionCore.chipLabel("I am hre.", "I am here.")
+        )
+    }
+
+    @Test fun chipLabelShowsTwoChangedWords() {
+        assertEquals(
+            "hre → here  ·  mment → moment",
+            CorrectionCore.chipLabel("I am hre at the mment.", "I am here at the moment.")
+        )
+    }
+
+    @Test fun chipLabelShortensLongCorrectedSentence() {
+        val orig = "This is a very long sentence that will not fit into the tiny suggestion strip at all."
+        val corr = "This is a very long sentence that will not fit into the tiny suggestion strip at all?"
+        val label = CorrectionCore.chipLabel(orig, corr)
+        assertTrue(label.length <= 34)
+        assertTrue(label.endsWith("…"))
+    }
+
+    @Test fun chipLabelKeepsShortSentence() {
+        assertEquals("her → here", CorrectionCore.chipLabel("I am her.", "I am here."))
+        assertEquals("okay → here", CorrectionCore.chipLabel("I am okay.", "I am here."))
+    }
+
     @Test fun sentenceSimplePeriod() {
         assertEquals("I am here.", CorrectionCore.extractFinishedSentence("I am here."))
     }
@@ -111,9 +142,10 @@ class CorrectionCoreTest {
         assertNull(CorrectionCore.extractFinishedSentence("."))
     }
 
-    @Test fun twoWordSentenceReturnsNull() {
-        assertNull(CorrectionCore.extractFinishedSentence("Hi there."))
-        assertNull(CorrectionCore.extractFinishedSentence("It is."))
+    @Test fun twoWordSentenceIsAccepted() {
+        assertEquals("Hi there.", CorrectionCore.extractFinishedSentence("Hi there."))
+        assertEquals("It is.", CorrectionCore.extractFinishedSentence("It is."))
+        assertNull(CorrectionCore.extractFinishedSentence("A b."))
     }
 
     @Test fun singleWordSentenceReturnsNull() {
@@ -134,8 +166,8 @@ class CorrectionCoreTest {
         assertNull(CorrectionCore.extractFinishedSentence("!!! ... ??."))
     }
 
-    @Test fun twoWordSentenceWithTrailingSpaceReturnsNull() {
-        assertNull(CorrectionCore.extractFinishedSentence("Hi there. "))
+    @Test fun twoWordSentenceWithTrailingSpaceIsAccepted() {
+        assertEquals("Hi there.", CorrectionCore.extractFinishedSentence("Hi there. "))
     }
 
     @Test fun threeWordSentenceIsAccepted() {
@@ -143,8 +175,11 @@ class CorrectionCoreTest {
         assertEquals("A b c.", CorrectionCore.extractFinishedSentence("A b c."))
     }
 
-    @Test fun twoWordsThenPreviousSentenceStillNull() {
-        assertNull(CorrectionCore.extractFinishedSentence("This is a sentence. Too short."))
+    @Test fun twoWordsAfterPreviousSentenceAreAccepted() {
+        assertEquals(
+            "Too short.",
+            CorrectionCore.extractFinishedSentence("This is a sentence. Too short.")
+        )
     }
 
     // ---------------------------------------------------------------

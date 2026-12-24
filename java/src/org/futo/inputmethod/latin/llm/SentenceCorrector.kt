@@ -14,6 +14,8 @@ import java.io.File
 data class PendingCorrection(
     val original: String,
     val corrected: String,
+    /** True when this chip undoes a correction that was just applied. */
+    val isUndo: Boolean = false,
 )
 
 /**
@@ -111,13 +113,24 @@ object SentenceCorrector {
         }
     }
 
-    fun onCorrectionApplied(corrected: String) {
+    /** After applying a correction, offer a short-lived Undo chip. */
+    fun onCorrectionApplied(applied: PendingCorrection) {
         generation++
-        lastCheckedSentence = corrected
-        mainHandler.post {
+        lastCheckedSentence = applied.corrected
+        busy.value = false
+        if (applied.isUndo) {
             pending.value = null
-            busy.value = false
+            return
         }
+        val undo = PendingCorrection(
+            original = applied.corrected,
+            corrected = applied.original,
+            isUndo = true,
+        )
+        pending.value = undo
+        mainHandler.postDelayed({
+            if (pending.value === undo) pending.value = null
+        }, 8000)
     }
 
     private fun ensureModel(context: Context): Long {
