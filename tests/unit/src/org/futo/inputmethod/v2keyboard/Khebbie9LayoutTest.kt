@@ -50,9 +50,29 @@ class Khebbie9LayoutTest {
         assertTrue(bottom.keys[1] is BaseKey)
     }
 
+    @Test fun hasLayerThreeAltPage() {
+        val kb = load()
+        assertEquals(2, kb.altPages.size)
+        val l3 = kb.altPages[1]
+        assertEquals(4, l3.size)
+        val l3Texts = l3.filter { it.isLetterRow }.flatMap { r -> r.keys.map { (it as BaseKey).spec } }
+        assertTrue(l3Texts.containsAll(listOf("$", "%", "&", "*", "|", "<", ">")))
+        assertTrue(l3Texts.containsAll(listOf("€", "£", "°", "©", "®", "…", "§")))
+        val l3Bottom = l3.last { it.isBottomRow }
+        assertEquals(6, l3Bottom.keys.size)
+        assertTrue(l3Bottom.keys.last() is EnterKey)
+        assertTrue((l3Bottom.keys[0] as BaseKey).spec.startsWith("L1|"))
+        assertTrue((l3Bottom.keys[1] as BaseKey).spec.startsWith("L2|"))
+    }
+
+    @Test fun layerTwoBottomHasL3Switch() {
+        val kb = load()
+        val l2Bottom = kb.altPages[0].last { it.isBottomRow }
+        assertTrue((l2Bottom.keys[3] as BaseKey).spec.startsWith("L3|"))
+    }
+
     @Test fun hasLayerTwoAltPage() {
         val kb = load()
-        assertEquals(1, kb.altPages.size)
         val altRows = kb.altPages[0]
         assertEquals(4, altRows.size)
         val altLetters = altRows.filter { it.isLetterRow }

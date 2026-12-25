@@ -55,7 +55,8 @@ object SentenceCorrector {
     fun onTextCommitted(
         context: Context,
         textBeforeCursor: CharSequence?,
-        wordSuggestions: (String) -> List<String> = { emptyList() }
+        wordSuggestions: (String) -> List<String> = { emptyList() },
+        languageTag: String? = null
     ) {
         if (textBeforeCursor == null) return
         val text = textBeforeCursor.toString()
@@ -84,7 +85,7 @@ object SentenceCorrector {
 
         scope.launch {
             val modelOutput = try {
-                correctSentence(ctx, sentence, hints)
+                correctSentence(ctx, sentence, hints, languageTag)
             } catch (t: Throwable) {
                 Log.e(TAG, "correction failed", t)
                 null
@@ -157,13 +158,21 @@ object SentenceCorrector {
         return handle
     }
 
-    private fun correctSentence(context: Context, sentence: String, hints: Map<String, List<String>>): String? {
+    private fun correctSentence(
+        context: Context,
+        sentence: String,
+        hints: Map<String, List<String>>,
+        languageTag: String?
+    ): String? {
         val h = ensureModel(context)
         if (h == 0L) return null
 
         val started = System.currentTimeMillis()
-        val raw = KhebbieLlm.nativeGenerate(h, CorrectionCore.buildPrompt(sentence, hints), CorrectionCore.MAX_TOKENS)
-            ?: return null
+        val raw = KhebbieLlm.nativeGenerate(
+            h,
+            CorrectionCore.buildPrompt(sentence, hints, languageTag),
+            CorrectionCore.MAX_TOKENS
+        ) ?: return null
         Log.i(TAG, "generated in ${System.currentTimeMillis() - started} ms: $raw")
         return CorrectionCore.parseModelOutput(raw)
     }

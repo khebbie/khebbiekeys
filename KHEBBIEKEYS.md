@@ -90,8 +90,13 @@ based on the "Layout 3" design in `docs/keyboard-layout-ideas.html`:
   `⌫ (1.2u)` · `↵ (Grow ~1.1u)` — no wide space bar, shift/backspace/enter live on the thumb row
   (custom widths sum to 0.88; enter is `Grow`, so float rounding cannot overflow the row)
 - **L2** (alt page): numbers `1–0`, Danish `æ ø å`, US-International-Mac dead keys
-  `´ ` ` ¨ ^ ~`, and `@ # = + / \ ( ) [ ] { }` (via long-press); bottom row keeps shift, space,
-  popup and backspace and the layer key reads `L1`
+  `´ ` ` ¨ ^ ~`, and `@ # = + / \ ( ) [ ] { }` (via long-press). Bottom row: `⇧ · L1 · space ·
+  L3 · ⌫ · ↵` — the punctuation slot on L2 opens **L3**
+- **L3** (reached only from L2): the remaining ASCII symbols missing from the main layers
+  `$ % & * | < >`, plus `€ £ ° ± × ÷ √ π µ © ® – — … · • § ™ ¥ ¢`. Bottom row:
+  `L1 · L2 · space · , . ! ? popup · ⌫ · ↵` (L1 returns to the letters, L2 goes back a layer)
+- long-press **space** = language picker (stock FUTO behaviour); the currently selected language is
+  passed to the sentence corrector as a prompt hint ("The keyboard is currently set to: Danish (da)")
 - punctuation popup key: tap = comma, long-press = `. ! ? : ; ' " -`
 - `mapping.yaml` puts `khebbie9` first for `da`, `en_US` and `en_GB`; existing subtypes using
   `nordic` / `qwerty` are migrated to `khebbie9` once on IME start

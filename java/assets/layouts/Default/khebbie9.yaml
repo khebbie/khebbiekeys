@@ -97,6 +97,70 @@ altPages:
           attributes:
             width: Custom2
         - type: base
+          spec: "L3|!code/key_to_alt_1_layout"
+          attributes:
+            width: Custom3
+            style: Functional
+            showPopup: false
+            moreKeyMode: OnlyExplicit
+        - type: delete
+          attributes:
+            width: Custom4
+        - type: enter
+          attributes:
+            width: Grow
+
+  - - letters:
+        - "$"
+        - "%"
+        - "&"
+        - "*"
+        - "|"
+        - "<"
+        - ">"
+        - "€"
+        - "£"
+    - letters:
+        - "°"
+        - "±"
+        - "×"
+        - "÷"
+        - "√"
+        - "π"
+        - "µ"
+        - "©"
+        - "®"
+    - letters:
+        - "–"
+        - "—"
+        - "…"
+        - "·"
+        - "•"
+        - "§"
+        - "™"
+        - "¥"
+        - "¢"
+      attributes:
+        width: Grow
+    - bottom:
+        - type: base
+          spec: "L1|!code/key_to_alt_1_layout"
+          attributes:
+            width: Custom1
+            style: Functional
+            showPopup: false
+            moreKeyMode: OnlyExplicit
+        - type: base
+          spec: "L2|!code/key_to_alt_0_layout"
+          attributes:
+            width: Custom1
+            style: Functional
+            showPopup: false
+            moreKeyMode: OnlyExplicit
+        - type: space
+          attributes:
+            width: Custom2
+        - type: base
           spec: ","
           moreKeys: [".", "!", "?", ":", ";", "'", "\"", "-"]
           attributes:

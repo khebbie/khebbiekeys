@@ -536,6 +536,27 @@ class CorrectionCoreTest {
         assertTrue(p.contains("hre -> her, here; mment -> moment"))
     }
 
+    @Test fun promptWithoutLanguageHasNoLanguageHint() {
+        val p = CorrectionCore.buildPrompt("I am hre.")
+        assertTrue(!p.contains("keyboard is currently set to"))
+    }
+
+    @Test fun promptWithLanguageIncludesHintInSystemMessage() {
+        val p = CorrectionCore.buildPrompt("jeg ha r en kat.", languageTag = "da")
+        assertTrue(p.contains("The keyboard is currently set to: Danish (da)."))
+        assertTrue(p.contains("Prefer this language when the sentence is ambiguous."))
+        // hint is inside the system message, before <|im_end|>
+        val sysEnd = p.indexOf("<|im_end|>")
+        assertTrue(p.indexOf("keyboard is currently set to") < sysEnd)
+    }
+
+    @Test fun languagePromptNameFormatsTags() {
+        assertEquals("Danish (da)", CorrectionCore.languagePromptName("da"))
+        assertEquals("English (en)", CorrectionCore.languagePromptName("en"))
+        assertEquals("Danish (da-DK)", CorrectionCore.languagePromptName("da-DK"))
+        assertEquals("zz", CorrectionCore.languagePromptName("zz"))
+    }
+
     @Test fun promptDisablesThinking() {
         val p = CorrectionCore.buildPrompt("Test sentence here.")
         assertTrue(p.trimEnd().endsWith("</think>"))

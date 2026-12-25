@@ -32,6 +32,7 @@ import org.futo.inputmethod.latin.DictionaryFacilitator
 import org.futo.inputmethod.latin.DictionaryFacilitatorProvider
 import org.futo.inputmethod.latin.NgramContext
 import org.futo.inputmethod.latin.RichInputMethodManager
+import org.futo.inputmethod.latin.Subtypes
 import org.futo.inputmethod.latin.Subtypes.switchToNextLanguage
 import org.futo.inputmethod.latin.SuggestedWords
 import org.futo.inputmethod.latin.SuggestedWords.SuggestedWordInfo
@@ -379,7 +380,8 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
         SentenceCorrector.onTextCommitted(
             helper.context,
             inputLogic.mConnection.getTextBeforeCursor(400, 0),
-            ::getDictionaryWordSuggestions
+            ::getDictionaryWordSuggestions,
+            Subtypes.getLocale(Subtypes.getActiveSubtype(helper.context)).language
         )
 
         val cursorAfter = inputLogic.mConnection.mExpectedSelStart

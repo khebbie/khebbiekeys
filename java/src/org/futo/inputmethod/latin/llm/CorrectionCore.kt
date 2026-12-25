@@ -187,14 +187,37 @@ object CorrectionCore {
 
     private fun clip(s: String, n: Int) = if (s.length <= n) s else s.take(n - 1) + "…"
 
-    /** Builds the Qwen chat prompt with thinking disabled. */
-    fun buildPrompt(sentence: String, hints: Map<String, List<String>> = emptyMap()): String {
+    /** Human readable name for a language tag, e.g. "da" -> "Danish (da)". */
+    fun languagePromptName(languageTag: String): String {
+        val tag = languageTag.trim()
+        val name = try {
+            java.util.Locale.forLanguageTag(tag).getDisplayLanguage(java.util.Locale.ENGLISH)
+        } catch (t: Throwable) {
+            ""
+        }
+        return if (name.isBlank() || name.equals(tag, ignoreCase = true)) tag else "$name ($tag)"
+    }
+
+    /**
+     * Builds the Qwen chat prompt with thinking disabled.
+     * [languageTag] is the keyboard's currently selected language (from long-press space /
+     * subtype) and is given to the model as a hint so short sentences keep that language.
+     */
+    fun buildPrompt(
+        sentence: String,
+        hints: Map<String, List<String>> = emptyMap(),
+        languageTag: String? = null
+    ): String {
         var user = sentence
         if (hints.isNotEmpty()) {
             user += "\nDictionary guesses for unknown words: " +
                     hints.entries.joinToString("; ") { (word, cands) -> "$word -> ${cands.joinToString(", ")}" }
         }
-        return "<|im_start|>system\n" + SYSTEM_PROMPT + "<|im_end|>\n" +
+        val languageHint = languageTag?.takeIf { it.isNotBlank() }?.let {
+            "\nThe keyboard is currently set to: " + languagePromptName(it) +
+                    ". Prefer this language when the sentence is ambiguous."
+        } ?: ""
+        return "<|im_start|>system\n" + SYSTEM_PROMPT + languageHint + "<|im_end|>\n" +
                 "<|im_start|>user\n" + user + "<|im_end|>\n" +
                 "<|im_start|>assistant\n\n\n" + "</think>\n\n"
     }
