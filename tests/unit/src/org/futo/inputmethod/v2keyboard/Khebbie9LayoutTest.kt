@@ -65,5 +65,9 @@ class Khebbie9LayoutTest {
         val kb = load()
         assertNotNull(kb.overrideWidths[KeyWidth.Custom1])
         assertNotNull(kb.overrideWidths[KeyWidth.Custom2])
+        // bottom row widths must not sum to exactly 1.0 or float rounding overflows the row;
+        // the delete key uses Grow to absorb the remainder instead
+        val bottom = kb.getEffectiveRows(0).last()
+        assertEquals(KeyWidth.Grow, (bottom.keys.last() as DeleteKey).attributes.width)
     }
 }

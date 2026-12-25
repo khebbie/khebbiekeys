@@ -41,7 +41,7 @@ rows:
           longPressEnabled: true
       - type: delete
         attributes:
-          width: Custom2
+          width: Grow
 altPages:
   - - letters:
         - "1"
