@@ -213,6 +213,54 @@ object CorrectionCore {
         return null
     }
 
+    /** One selectable correction: a changed word, or the whole sentence for spacing fixes. */
+    data class SentenceChange(val old: String, val new: String, val isWord: Boolean)
+
+    /**
+     * Splits a correction into individually selectable changes.
+     * Same word count -> one change per changed word; otherwise one whole-sentence change.
+     */
+    fun sentenceChanges(sentence: String, corrected: String): List<SentenceChange> {
+        val a = WORD_REGEX.findAll(sentence).map { it.value }.toList()
+        val b = WORD_REGEX.findAll(corrected).map { it.value }.toList()
+        if (a.size == b.size) {
+            val changes = a.indices.filter { a[it] != b[it] }
+                .map { SentenceChange(a[it], b[it], isWord = true) }
+            if (changes.isNotEmpty()) return changes
+        }
+        return listOf(SentenceChange(sentence.trim(), corrected.trim(), isWord = false))
+    }
+
+    /** Applies a single change to the current sentence text. */
+    fun applyChange(sentence: String, change: SentenceChange): String {
+        if (change.isWord) {
+            val re = Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(change.old) + "(?![\\p{L}\\p{N}])")
+            val m = re.find(sentence) ?: return sentence
+            return sentence.replaceRange(m.range, change.new)
+        }
+        val idx = sentence.indexOf(change.old)
+        return if (idx >= 0) sentence.replaceRange(idx, idx + change.old.length, change.new) else sentence
+    }
+
+    /** After tapping change [index]: returns the new sentence and the remaining changes. */
+    fun afterApplyingChange(
+        sentence: String,
+        changes: List<SentenceChange>,
+        index: Int
+    ): Pair<String, List<SentenceChange>>? {
+        val change = changes.getOrNull(index) ?: return null
+        val updated = applyChange(sentence, change)
+        if (updated == sentence) return null
+        return updated to changes.filterIndexed { i, _ -> i != index }
+    }
+
+    /** Short label for one selectable change. */
+    fun changeLabel(change: SentenceChange, maxLen: Int = 34): String {
+        if (change.isWord) return "${clip(change.old, 16)} → ${clip(change.new, 16)}"
+        val t = change.new.trim()
+        return if (t.length <= maxLen) t else t.take(maxLen - 1).trimEnd() + "…"
+    }
+
     /**
      * Short label for the correction chip: only the changed words when possible
      * ("kundersrten → kunde"), otherwise a shortened corrected sentence.

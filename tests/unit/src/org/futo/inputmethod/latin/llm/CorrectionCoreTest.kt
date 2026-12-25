@@ -545,6 +545,66 @@ class CorrectionCoreTest {
     }
 
     // ---------------------------------------------------------------
+    // selectable per-change suggestions
+    // ---------------------------------------------------------------
+
+    @Test fun sentenceChangesSplitsWordChanges() {
+        val changes = CorrectionCore.sentenceChanges("I am hre at the mment.", "I am here at the moment.")
+        assertEquals(2, changes.size)
+        assertEquals(CorrectionCore.SentenceChange("hre", "here", true), changes[0])
+        assertEquals(CorrectionCore.SentenceChange("mment", "moment", true), changes[1])
+    }
+
+    @Test fun sentenceChangesWholeSentenceForSpacingFix() {
+        val changes = CorrectionCore.sentenceChanges("Jeg ha r en kat.", "Jeg har en kat.")
+        assertEquals(1, changes.size)
+        assertEquals(false, changes[0].isWord)
+        assertEquals("Jeg ha r en kat.", changes[0].old)
+        assertEquals("Jeg har en kat.", changes[0].new)
+    }
+
+    @Test fun applySingleWordChangeKeepsOthers() {
+        val s = "I am hre at the mment."
+        assertEquals("I am here at the mment.", CorrectionCore.applyChange(s, CorrectionCore.SentenceChange("hre", "here", true)))
+        assertEquals("I am hre at the moment.", CorrectionCore.applyChange(s, CorrectionCore.SentenceChange("mment", "moment", true)))
+    }
+
+    @Test fun applyWholeSentenceChange() {
+        assertEquals(
+            "Jeg har en kat.",
+            CorrectionCore.applyChange("Jeg ha r en kat.", CorrectionCore.SentenceChange("Jeg ha r en kat.", "Jeg har en kat.", false))
+        )
+    }
+
+    @Test fun afterApplyingChangeRemovesSelectedSuggestion() {
+        val sentence = "I am hre at the mment."
+        val changes = CorrectionCore.sentenceChanges(sentence, "I am here at the moment.")
+        val first = CorrectionCore.afterApplyingChange(sentence, changes, 0)!!
+        assertEquals("I am here at the mment.", first.first)
+        assertEquals(listOf(CorrectionCore.SentenceChange("mment", "moment", true)), first.second)
+
+        val second = CorrectionCore.afterApplyingChange(first.first, first.second, 0)!!
+        assertEquals("I am here at the moment.", second.first)
+        assertTrue(second.second.isEmpty())
+    }
+
+    @Test fun afterApplyingChangeRejectsUnknownIndexOrNoop() {
+        val sentence = "I am here."
+        assertNull(CorrectionCore.afterApplyingChange(sentence, emptyList(), 0))
+        assertNull(CorrectionCore.afterApplyingChange(sentence, listOf(CorrectionCore.SentenceChange("xyz", "abc", true)), 0))
+    }
+
+    @Test fun changeLabels() {
+        assertEquals("hre → here", CorrectionCore.changeLabel(CorrectionCore.SentenceChange("hre", "here", true)))
+        assertEquals(
+            "Jeg har en kat.",
+            CorrectionCore.changeLabel(CorrectionCore.SentenceChange("Jeg ha r en kat.", "Jeg har en kat.", false))
+        )
+        val long = CorrectionCore.SentenceChange("a", "This is a very long corrected sentence that will not fit", false)
+        assertTrue(CorrectionCore.changeLabel(long).length <= 34)
+    }
+
+    // ---------------------------------------------------------------
     // buildPrompt
     // ---------------------------------------------------------------
 

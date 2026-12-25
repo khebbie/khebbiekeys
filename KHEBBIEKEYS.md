@@ -109,6 +109,11 @@ based on the "Layout 3" design in `docs/keyboard-layout-ideas.html`:
   rejects any change to an all-caps token, any change to a word the dictionary considers valid
   (unless the word was flagged unknown), and any change whose replacement is not a dictionary word.
   Spacing fixes that change the word count (e.g. `ha r` -> `har`) are always kept.
+- **Individual suggestions in the chip**: the correction is split into selectable changes
+  (`CorrectionCore.sentenceChanges`): each changed word is its own chip item
+  (`hre → here · mment → moment`); tapping one applies only that word and the item disappears;
+  the chip is gone when no changes remain. Spacing fixes that change the word count are one
+  whole-sentence item. The ✕ dismisses all.
 - punctuation popup key: tap = comma, long-press = `. ! ? : ; ' " -`
 - `mapping.yaml` puts `khebbie9` first for `da`, `en_US` and `en_GB`; existing subtypes using
   `nordic` / `qwerty` are migrated to `khebbie9` once on IME start

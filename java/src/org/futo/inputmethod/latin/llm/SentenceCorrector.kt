@@ -12,10 +12,10 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 data class PendingCorrection(
-    val original: String,
-    val corrected: String,
-    /** True when this chip undoes a correction that was just applied. */
-    val isUndo: Boolean = false,
+    /** The sentence as it currently reads in the editor (updated after each chosen change). */
+    val sentence: String,
+    /** Remaining selectable changes; the chip disappears when empty. */
+    val changes: List<CorrectionCore.SentenceChange>,
 )
 
 /**
@@ -64,7 +64,7 @@ object SentenceCorrector {
 
         // Drop a chip whose sentence the user has typed past
         val shown = pending.value
-        if (shown != null && !CorrectionCore.isChipStillApplicable(text, shown.original)) {
+        if (shown != null && !CorrectionCore.isChipStillApplicable(text, shown.sentence)) {
             mainHandler.post { pending.value = null }
         }
 
@@ -109,8 +109,11 @@ object SentenceCorrector {
                 isUnknownWord = { w -> wordSuggestions(w).isNotEmpty() }
             )
             if (corrected != null) {
-                mainHandler.post {
-                    pending.value = PendingCorrection(sentence, corrected)
+                val changes = CorrectionCore.sentenceChanges(sentence, corrected)
+                if (changes.isNotEmpty()) {
+                    mainHandler.post {
+                        pending.value = PendingCorrection(sentence, changes)
+                    }
                 }
             }
             mainHandler.post {
@@ -119,24 +122,15 @@ object SentenceCorrector {
         }
     }
 
-    /** After applying a correction, offer a short-lived Undo chip. */
-    fun onCorrectionApplied(applied: PendingCorrection) {
+    /**
+     * One selectable suggestion was applied: remove it from the chip and keep the rest.
+     * When no suggestions remain the chip disappears.
+     */
+    fun onSuggestionApplied(newSentence: String, remaining: List<CorrectionCore.SentenceChange>) {
         generation++
-        lastCheckedSentence = applied.corrected
+        lastCheckedSentence = newSentence
         busy.value = false
-        if (applied.isUndo) {
-            pending.value = null
-            return
-        }
-        val undo = PendingCorrection(
-            original = applied.corrected,
-            corrected = applied.original,
-            isUndo = true,
-        )
-        pending.value = undo
-        mainHandler.postDelayed({
-            if (pending.value === undo) pending.value = null
-        }, 8000)
+        pending.value = if (remaining.isEmpty()) null else PendingCorrection(newSentence, remaining)
     }
 
     private fun ensureModel(context: Context): Long {

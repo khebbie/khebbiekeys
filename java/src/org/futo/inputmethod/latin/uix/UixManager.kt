@@ -119,6 +119,7 @@ import org.futo.inputmethod.latin.SuggestedWords
 import org.futo.inputmethod.latin.SuggestedWords.SuggestedWordInfo
 import org.futo.inputmethod.latin.SupportsNavbarExtension
 import org.futo.inputmethod.latin.common.Constants
+import org.futo.inputmethod.latin.llm.CorrectionCore
 import org.futo.inputmethod.latin.llm.SentenceCorrector
 import org.futo.inputmethod.latin.settings.Settings
 import org.futo.inputmethod.latin.suggestions.SuggestionStripViewListener
@@ -748,19 +749,21 @@ class UixManager(private val latinIME: LatinIME) {
                     loading = latinIME.imeManager.isImeLoading(),
                     correction = SentenceCorrector.pending.value,
                     checking = SentenceCorrector.busy.value,
-                    onApplyCorrection = { applyPendingCorrection() },
+                    onApplyCorrection = { index -> applyPendingCorrection(index) },
                     onDismissCorrection = { SentenceCorrector.pending.value = null }
                 )
             }
         }
     }
 
-    private fun applyPendingCorrection() {
+    private fun applyPendingCorrection(index: Int) {
         val pending = SentenceCorrector.pending.value ?: return
+        val next = CorrectionCore.afterApplyingChange(pending.sentence, pending.changes, index) ?: return
+        val (newSentence, remaining) = next
         val ime = latinIME.imeManager.getActiveIME(Settings.getInstance().current)
-        val applied = ime.applySentenceCorrection(pending.original, pending.corrected)
+        val applied = ime.applySentenceCorrection(pending.sentence, newSentence)
         if (applied) {
-            SentenceCorrector.onCorrectionApplied(pending)
+            SentenceCorrector.onSuggestionApplied(newSentence, remaining)
         } else {
             SentenceCorrector.pending.value = null
         }

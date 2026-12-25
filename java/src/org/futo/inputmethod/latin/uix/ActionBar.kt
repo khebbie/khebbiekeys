@@ -377,41 +377,52 @@ fun RowScope.SuggestionItem(words: SuggestedWords, idx: Int, isPrimary: Boolean,
 @OptIn(ExperimentalFoundationApi::class)
 @Composable fun RowScope.CorrectionChip(
     correction: PendingCorrection,
-    onApply: () -> Unit,
+    onApply: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
     val color = LocalKeyboardScheme.current.onSurface
-    val label = if (correction.isUndo) "Undo" else CorrectionCore.chipLabel(correction.original, correction.corrected)
 
     Row(
         modifier = Modifier
             .weight(1.0f)
             .fillMaxHeight()
             .testTag("CorrectionChip"),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = CenterVertically
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .weight(1.0f)
-                .fillMaxHeight()
-                .combinedClickable(
-                    enabled = true,
-                    onClick = onApply,
-                    onLongClick = onDismiss
-                )
-                .padding(horizontal = 6.dp),
+                .fillMaxHeight(),
+            verticalAlignment = CenterVertically
         ) {
-            CompositionLocalProvider(LocalContentColor provides color) {
-                Text(
-                    label,
-                    style = suggestionStylePrimary.copy(color = color),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+            correction.changes.forEachIndexed { index, change ->
+                if (index > 0) {
+                    Text("·", style = suggestionStyleAlternative.copy(color = color))
+                }
+                Box(
                     modifier = Modifier
-                        .align(Center)
-                        .padding(2.dp)
-                        .testTag("CorrectionChipText")
-                )
+                        .weight(1.0f, fill = false)
+                        .fillMaxHeight()
+                        .combinedClickable(
+                            enabled = true,
+                            onClick = { onApply(index) },
+                            onLongClick = onDismiss
+                        )
+                        .padding(horizontal = 4.dp),
+                    contentAlignment = Center
+                ) {
+                    CompositionLocalProvider(LocalContentColor provides color) {
+                        Text(
+                            CorrectionCore.changeLabel(change),
+                            style = suggestionStylePrimary.copy(color = color),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .padding(2.dp)
+                                .testTag("CorrectionChipItem$index")
+                        )
+                    }
+                }
             }
         }
         Box(
@@ -883,7 +894,7 @@ fun ActionBar(
     loading: Boolean = false,
     correction: PendingCorrection? = null,
     checking: Boolean = false,
-    onApplyCorrection: () -> Unit = {},
+    onApplyCorrection: (Int) -> Unit = {},
     onDismissCorrection: () -> Unit = {},
 ) {
     val view = LocalView.current
