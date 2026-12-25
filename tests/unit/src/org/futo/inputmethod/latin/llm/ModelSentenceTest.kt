@@ -48,27 +48,33 @@ class ModelSentenceTest {
     ): String? {
         val hints = CorrectionCore.dictionaryHints(sentence, wordSuggestions)
         val raw = complete(CorrectionCore.buildPrompt(sentence, hints))
-        return CorrectionCore.decideCorrection(sentence, raw, hints)
+        return CorrectionCore.decideCorrection(sentence, raw, hints) { w -> wordSuggestions(w).isNotEmpty() }
     }
 
     @Test fun correctsEnglishTypos() {
         assertEquals(
             "I went to the store yesterday.",
-            runPipeline("I weent to the stroe yesterday.")
+            runPipeline("I weent to the stroe yesterday.") { w ->
+                when (w) { "weent" -> listOf("went"); "stroe" -> listOf("store"); else -> emptyList() }
+            }
         )
     }
 
     @Test fun correctsEnglishWrongSpacing() {
         assertEquals(
             "I am here at the moment.",
-            runPipeline("I am hre at the mment.")
+            runPipeline("I am hre at the mment.") { w ->
+                when (w) { "hre" -> listOf("here"); "mment" -> listOf("moment"); else -> emptyList() }
+            }
         )
     }
 
     @Test fun correctsDanishTypos() {
         assertEquals(
             "Jeg har en kat.",
-            runPipeline("Jeg ha r en kat.")
+            runPipeline("Jeg ha r en kat.") { w ->
+                if (w == "ha") listOf("har") else emptyList()
+            }
         )
     }
 
@@ -93,21 +99,31 @@ class ModelSentenceTest {
         val text = "That was fine. I weent to the stroe yesterday."
         val sentence = CorrectionCore.extractFinishedSentence(text)!!
         assertEquals("I weent to the stroe yesterday.", sentence)
-        assertEquals("I went to the store yesterday.", runPipeline(sentence))
+        assertEquals("I went to the store yesterday.", runPipeline(sentence) { w ->
+            when (w) { "weent" -> listOf("went"); "stroe" -> listOf("store"); else -> emptyList() }
+        })
     }
 
     @Test fun correctsSecondSentenceTypedAfterFirst() {
-        assertEquals("I went to the store yesterday.", runPipeline("I weent to the stroe yesterday."))
-        assertEquals("I am here at the moment.", runPipeline("I am hre at the mment."))
+        assertEquals("I went to the store yesterday.", runPipeline("I weent to the stroe yesterday.") { w ->
+            when (w) { "weent" -> listOf("went"); "stroe" -> listOf("store"); else -> emptyList() }
+        })
+        assertEquals("I am here at the moment.", runPipeline("I am hre at the mment.") { w ->
+            when (w) { "hre" -> listOf("here"); "mment" -> listOf("moment"); else -> emptyList() }
+        })
         // second sentence of a longer text is the one that gets analysed
         val text = "The cat is sleeping on the sofa. I weent to the stroe yesterday."
         val second = CorrectionCore.extractFinishedSentence(text)!!
         assertEquals("I weent to the stroe yesterday.", second)
-        assertEquals("I went to the store yesterday.", runPipeline(second))
+        assertEquals("I went to the store yesterday.", runPipeline(second) { w ->
+            when (w) { "weent" -> listOf("went"); "stroe" -> listOf("store"); else -> emptyList() }
+        })
     }
 
     @Test fun keepsDanishLanguage() {
-        val result = runPipeline("jeg komme r ud til bøtnehav en.")
+        val result = runPipeline("jeg komme r ud til bøtnehav en.") { w ->
+            if (w == "komme") listOf("kommer") else emptyList()
+        }
         assertNotNull(result)
         assertTrue("got: $result", result!!.lowercase().contains("jeg"))
         assertTrue("got: $result", result.lowercase().contains("kommer"))

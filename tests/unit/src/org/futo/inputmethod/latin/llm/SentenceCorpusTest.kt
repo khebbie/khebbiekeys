@@ -50,6 +50,9 @@ class SentenceCorpusTest {
     @Test fun corpusAccuracy() {
         val lines = corpus.readLines(Charsets.UTF_8).drop(1).filter { it.isNotBlank() }
         assertEquals("corpus should have 60 cases", 60, lines.size)
+        // Approximate dictionary: every word that appears in a clean/expected sentence is a known word
+        val vocab = lines.flatMap { it.split('\t')[2].ifEmpty { it.split('\t')[1] }.lowercase()
+            .split(Regex("[^\\p{L}]+")).filter { it.isNotBlank() } }.toSet()
 
         var typoTotal = 0
         var typoFixed = 0
@@ -63,8 +66,12 @@ class SentenceCorpusTest {
             val input = parts[1]
             val expected = parts.getOrElse(2) { "" }
 
-            val raw = complete(CorrectionCore.buildPrompt(input))
-            val result = CorrectionCore.decideCorrection(input, raw)
+            val wordSuggestions: (String) -> List<String> = { w ->
+                if (w.lowercase() in vocab) emptyList() else listOf("?")
+            }
+            val hints = CorrectionCore.dictionaryHints(input, wordSuggestions)
+            val raw = complete(CorrectionCore.buildPrompt(input, hints))
+            val result = CorrectionCore.decideCorrection(input, raw, hints) { w -> wordSuggestions(w).isNotEmpty() }
 
             if (expected.isEmpty()) {
                 cleanTotal++

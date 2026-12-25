@@ -97,6 +97,18 @@ based on the "Layout 3" design in `docs/keyboard-layout-ideas.html`:
   `L1 · L2 · space · , . ! ? popup · ⌫ · ↵` (L1 returns to the letters, L2 goes back a layer)
 - long-press **space** = language picker (stock FUTO behaviour); the currently selected language is
   passed to the sentence corrector as a prompt hint ("The keyboard is currently set to: Danish (da)")
+
+## Suggestion-quality fixes over FUTO
+
+- **ALL-CAPS dictionary entries are filtered from suggestions** when typing lowercase
+  (`DictionaryFacilitatorImpl.filterAllCapsDictionarySuggestions`). Before this, typing `tik`
+  offered/auto-corrected to `TIK` (an abbreviation) instead of `til`; now the strip shows
+  `tip | til | "tik"` and space commits `til`.
+- **The LLM corrector is conservative**: prompt says only fix clearly misspelled words and never
+  change correctly spelled words, names or uppercase abbreviations; `CorrectionCore.guardCorrection`
+  rejects any change to an all-caps token, any change to a word the dictionary considers valid
+  (unless the word was flagged unknown), and any change whose replacement is not a dictionary word.
+  Spacing fixes that change the word count (e.g. `ha r` -> `har`) are always kept.
 - punctuation popup key: tap = comma, long-press = `. ! ? : ; ' " -`
 - `mapping.yaml` puts `khebbie9` first for `da`, `en_US` and `en_GB`; existing subtypes using
   `nordic` / `qwerty` are migrated to `khebbie9` once on IME start

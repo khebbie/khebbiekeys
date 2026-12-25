@@ -912,6 +912,7 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
                                 proximityInfoHandle, settingsValuesForSuggestion, sessionId,
                                 weightForLocale, weightOfLangModelVsSpatialModel);
                 if (null == dictionarySuggestions) continue;
+                filterAllCapsDictionarySuggestions(dictionarySuggestions, composedData.mTypedWord);
                 suggestionResults.addAll(dictionarySuggestions);
                 if (null != suggestionResults.mRawSuggestions) {
                     suggestionResults.mRawSuggestions.addAll(dictionarySuggestions);
@@ -919,6 +920,35 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
             }
         }
         return suggestionResults;
+    }
+
+    /**
+     * KhebbieKeys: do not offer or auto-correct to ALL-CAPS dictionary entries (acronyms
+     * like "TIK") when the user is typing lowercase. Typing "tik" should suggest the close
+     * Danish word "til", not the abbreviation "TIK".
+     */
+    private static void filterAllCapsDictionarySuggestions(
+            final ArrayList<SuggestedWordInfo> suggestions, final String typedWord) {
+        if (typedWord == null || isAllCapsLetters(typedWord)) return;
+        for (int i = suggestions.size() - 1; i >= 0; i--) {
+            final SuggestedWordInfo info = suggestions.get(i);
+            if (info == null || info.mWord == null) continue;
+            if (!info.mWord.equals(typedWord) && isAllCapsLetters(info.mWord)) {
+                suggestions.remove(i);
+            }
+        }
+    }
+
+    private static boolean isAllCapsLetters(final String word) {
+        boolean anyLetter = false;
+        for (int i = 0; i < word.length(); i++) {
+            final char c = word.charAt(i);
+            if (Character.isLetter(c)) {
+                anyLetter = true;
+                if (!Character.isUpperCase(c)) return false;
+            }
+        }
+        return anyLetter && word.length() >= 2;
     }
 
     private void addEmojiSuggestionsForSwipe(SuggestionResults results, SuggestedWordInfo topWord) {

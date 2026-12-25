@@ -15,13 +15,15 @@ object CorrectionCore {
     val SYSTEM_PROMPT: String = listOf(
         "Fix spelling mistakes and wrongly placed spaces in the user's sentence, which was typed on a phone keyboard. " +
                 "Detect the language of the sentence and always reply in that same language. " +
-                "Do not change anything else. Reply only with the corrected sentence. If nothing is wrong, or you cannot improve it, reply OK. " +
-                "Never reply with the sentence unchanged. " +
+                "Only fix words that are clearly misspelled. Do not change correctly spelled words, proper nouns, names, brands or uppercase abbreviations like TIK. " +
+                "Do not rewrite or restyle. Reply only with the corrected sentence. If nothing is clearly wrong, reply OK. " +
                 "If dictionary guesses are given for unknown words, use the best fitting guess.",
         "Example input: I weent to the stroe yesterday.",
         "Example output: I went to the store yesterday.",
         "Example input: Jeg ha r en kat.",
         "Example output: Jeg har en kat.",
+        "Example input: Vi mødes hos TIK i aften.",
+        "Example output: OK",
         "Example input: I am happy today.",
         "Example output: OK",
     ).joinToString("\n")
@@ -140,6 +142,52 @@ object CorrectionCore {
         return if (changed) out else null
     }
 
+    private val WORD_REGEX = Regex("[\\p{L}\\p{N}]+")
+
+    /**
+     * Conservative filter over the model's correction (the "did you mean" must not become
+     * "did you mean something else"):
+     *  - all-caps abbreviations / acronyms (TIK) are never changed
+     *  - a correctly spelled word is only changed when the dictionary flagged it as unknown
+     *  - a change is rejected when the replacement is not a known dictionary word
+     * Corrections that change the word count (split/joined words like "ha r" -> "har") are kept.
+     */
+    fun guardCorrection(
+        sentence: String,
+        corrected: String,
+        hints: Map<String, List<String>>,
+        isUnknownWord: (String) -> Boolean
+    ): String {
+        val a = WORD_REGEX.findAll(sentence).map { it.value }.toList()
+        val b = WORD_REGEX.findAll(corrected).map { it.value }.toList()
+        if (a.size != b.size) return corrected
+
+        fun isAcronym(w: String) = w.length >= 2 && w.all { !it.isLetter() || it.isUpperCase() }
+        fun wasUnknown(w: String) = hints.keys.any { it.equals(w, ignoreCase = true) }
+
+        var changed = false
+        var result = corrected
+        for (i in a.indices) {
+            if (a[i] == b[i]) continue
+            val originalUnknown = wasUnknown(a[i])
+            val replacementUnknown = try { isUnknownWord(b[i]) } catch (t: Throwable) { false }
+            val keep = originalUnknown && !replacementUnknown && !isAcronym(a[i])
+            if (!keep) {
+                result = replaceWordAt(result, b[i], a[i], i)
+                changed = true
+            }
+        }
+        return result
+    }
+
+    private fun replaceWordAt(text: String, from: String, to: String, index: Int): String {
+        var count = -1
+        return WORD_REGEX.replace(text) { m ->
+            count += 1
+            if (count == index && m.value == from) to else m.value
+        }
+    }
+
     /**
      * Decision for a sentence given the raw model completion and dictionary hints.
      * Returns the corrected sentence to show in the chip, or null when nothing changed.
@@ -147,7 +195,8 @@ object CorrectionCore {
     fun decideCorrection(
         sentence: String,
         modelOutput: String?,
-        hints: Map<String, List<String>> = emptyMap()
+        hints: Map<String, List<String>> = emptyMap(),
+        isUnknownWord: (String) -> Boolean = { false }
     ): String? {
         fun isOk(text: String?) = text != null &&
                 text.trim().trimEnd('.', '!', '?').equals("OK", ignoreCase = true)
@@ -158,7 +207,8 @@ object CorrectionCore {
             corrected = applyHints(sentence, hints)
         }
         if (corrected != null && !isSameSentence(corrected, sentence) && !isOk(corrected)) {
-            return corrected
+            val guarded = guardCorrection(sentence, corrected, hints, isUnknownWord)
+            return if (!isSameSentence(guarded, sentence)) guarded else null
         }
         return null
     }

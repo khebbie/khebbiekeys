@@ -400,10 +400,58 @@ class CorrectionCoreTest {
     // decideCorrection: full sentence pipeline
     // ---------------------------------------------------------------
 
-    @Test fun decideUsesModelCorrection() {
+    @Test fun decideUsesModelCorrectionForUnknownWords() {
+        val hints = mapOf("hre" to listOf("here"), "mment" to listOf("moment"))
         assertEquals(
             "I am here at the moment.",
-            CorrectionCore.decideCorrection("I am hre at the mment.", "I am here at the moment.")
+            CorrectionCore.decideCorrection("I am hre at the mment.", "I am here at the moment.", hints)
+        )
+    }
+
+    @Test fun decideRejectsChangesToCorrectlySpelledWords() {
+        // "seeping" is a valid word (no dictionary hint) - be conservative and reject
+        assertNull(CorrectionCore.decideCorrection("The cat is seeping on the sofa.", "The cat is sleeping on the sofa."))
+        // the screenshot case: life/TIK are valid words, no hints -> no chip
+        assertNull(CorrectionCore.decideCorrection("Jeg går life op TIK netto.", "Jeg går livet op tikk netto."))
+    }
+
+    @Test fun guardKeepsUnknownWordFix() {
+        val hints = mapOf("stroe" to listOf("store"))
+        assertEquals(
+            "I went to the store.",
+            CorrectionCore.guardCorrection("I went to the stroe.", "I went to the store.", hints) { false }
+        )
+    }
+
+    @Test fun guardRevertsAcronym() {
+        val hints = mapOf("tik" to listOf("til"))
+        assertEquals(
+            "Jeg går til TIK netto.",
+            CorrectionCore.guardCorrection("Jeg går til TIK netto.", "Jeg går til tikk netto.", hints) { false }
+        )
+    }
+
+    @Test fun guardRejectsReplacementThatIsNotAWord() {
+        val hints = mapOf("life" to listOf("lige"))
+        assertEquals(
+            "Jeg går life op netto.",
+            CorrectionCore.guardCorrection("Jeg går life op netto.", "Jeg går liff op netto.", hints) { w -> w == "liff" }
+        )
+    }
+
+    @Test fun guardKeepsSpacingFixes() {
+        // "ha r" -> "har" changes the word count, always kept
+        assertEquals(
+            "Jeg har en kat.",
+            CorrectionCore.guardCorrection("Jeg ha r en kat.", "Jeg har en kat.", emptyMap()) { false }
+        )
+    }
+
+    @Test fun guardPartialRevert() {
+        val hints = mapOf("weent" to listOf("went"))
+        assertEquals(
+            "I went to TIK.",
+            CorrectionCore.guardCorrection("I weent to TIK.", "I went to tikk.", hints) { w -> w == "tikk" }
         )
     }
 
@@ -562,9 +610,12 @@ class CorrectionCoreTest {
         assertTrue(p.trimEnd().endsWith("</think>"))
     }
 
-    @Test fun systemPromptMentionsLanguageAndNeverUnchanged() {
+    @Test fun systemPromptProtectsCorrectWordsNamesAndAcronyms() {
         assertTrue(CorrectionCore.SYSTEM_PROMPT.contains("same language"))
-        assertTrue(CorrectionCore.SYSTEM_PROMPT.contains("Never reply with the sentence unchanged"))
+        assertTrue(CorrectionCore.SYSTEM_PROMPT.contains("clearly misspelled"))
+        assertTrue(CorrectionCore.SYSTEM_PROMPT.contains("proper nouns"))
+        assertTrue(CorrectionCore.SYSTEM_PROMPT.contains("uppercase abbreviations"))
+        assertTrue(CorrectionCore.SYSTEM_PROMPT.contains("Vi mødes hos TIK i aften."))
         assertEquals(32, CorrectionCore.MAX_TOKENS)
     }
 }

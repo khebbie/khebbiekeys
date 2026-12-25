@@ -102,7 +102,12 @@ object SentenceCorrector {
                 return@launch
             }
 
-            val corrected = CorrectionCore.decideCorrection(sentence, modelOutput, hints)
+            val corrected = CorrectionCore.decideCorrection(
+                sentence,
+                modelOutput,
+                hints,
+                isUnknownWord = { w -> wordSuggestions(w).isNotEmpty() }
+            )
             if (corrected != null) {
                 mainHandler.post {
                     pending.value = PendingCorrection(sentence, corrected)
