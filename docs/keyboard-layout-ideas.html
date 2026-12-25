@@ -42,6 +42,7 @@
   .key.small { font-size:10.5px; font-weight:500; }
   .key.punctpop { border:1px solid var(--accent); }
   .key.u2 { flex:2 1 0; }
+  .key.u15 { flex:1.5 1 0; }
   .key.tall { height:44px; }
   .spacer { flex:1 1 0; }
   .u2 { flex:2.2 1 0; } .u3 { flex:3 1 0; } .u15 { flex:1.5 1 0; }
@@ -182,10 +183,9 @@ alternatives to the standard 10-column Android keyboard.</p>
   <div class="card">
     <span class="tag">Layout 3 · revised</span>
     <h2>Fat 9-column — all letters on one layer</h2>
-    <p class="muted">Every English letter lives on the main layer; nothing but extra symbols goes to a
-       second layer. 9 columns instead of 10 makes each key ~11% wider, the bottom row shrinks to four
-       thumb-sized keys (<b>shift, 2× space, layer shift, punctuation popup</b>) and shift leaves the
-       letter rows so row 3 gets wider too.</p>
+    <p class="muted">Every English letter lives on the main layer; only extra symbols go to Layer 2.
+      9 columns and shift + backspace moved down to the thumb row: keys in the letter rows are
+      ~11–25% wider, the bottom row is five thumb-sized keys and space is exactly 2× a normal key.</p>
     <div class="phone"><div class="kb">
       <div class="row">
         <div class="key">q</div><div class="key">w</div><div class="key">e</div><div class="key">r</div>
@@ -200,13 +200,13 @@ alternatives to the standard 10-column Android keyboard.</p>
       <div class="row">
         <div class="key">z</div><div class="key">x</div><div class="key">c</div><div class="key">v</div>
         <div class="key">b</div><div class="key">n</div><div class="key">m</div><div class="key">p</div>
-        <div class="key small">⌫</div>
       </div>
       <div class="row" style="margin-top:8px">
-        <div class="key layer u2">⇧</div>
+        <div class="key layer u15">⇧</div>
         <div class="key thumb u2">space</div>
-        <div class="key layer u2">L2</div>
-        <div class="key punct punctpop">, . ! ?</div>
+        <div class="key layer u15">L2</div>
+        <div class="key punct punctpop u15">, . ! ?</div>
+        <div class="key thumb u2">⌫</div>
       </div>
 
       <div class="muted" style="font-size:.72rem;text-align:center;margin-top:8px">Layer 2 (L2) →</div>
@@ -223,16 +223,17 @@ alternatives to the standard 10-column Android keyboard.</p>
         <div class="key small">@</div><div class="key small">#</div>
       </div>
       <div class="row" style="margin-top:4px">
-        <div class="key small">-</div><div class="key small">_</div><div class="key small">=</div>
-        <div class="key small">+</div><div class="key small">/</div><div class="key small">\\</div>
-        <div class="key small">(</div><div class="key small">)</div><div class="key small">:</div>
-        <div class="key small">;</div>
+        <div class="key small">=</div><div class="key small">+</div><div class="key small">/</div>
+        <div class="key small">\\</div><div class="key small">(</div><div class="key small">)</div>
+        <div class="key small">[</div><div class="key small">]</div><div class="key small">{</div>
+        <div class="key small">}</div>
       </div>
       <div class="row" style="margin-top:4px">
-        <div class="key layer u2">⇧</div>
+        <div class="key layer u15">⇧</div>
         <div class="key thumb u2">space</div>
-        <div class="key layer u2">L1</div>
-        <div class="key punct punctpop">, . ! ?</div>
+        <div class="key layer u15">L1</div>
+        <div class="key punct punctpop u15">, . ! ?</div>
+        <div class="key thumb u2">⌫</div>
       </div>
     </div></div>
 
@@ -253,18 +254,25 @@ alternatives to the standard 10-column Android keyboard.</p>
     </div>
 
     <ul>
-      <li class="pros">All 26 letters + ⌫ stay on the main layer — no letters on L2.</li>
-      <li class="pros">9 columns: every key ~11% wider than today; row 3 even wider because ⇧ moved to
-          the bottom row.</li>
-      <li class="pros">Space is exactly 2× a normal key in the bottom row (not a bar under the letters),
-          flanked by shift and layer shift.</li>
-      <li class="pros">Layer 2 holds numbers, symbols, the Danish letters <b>æ ø å</b> and the
-          US-International-Mac dead keys <b>´ ` ¨ ^ ~</b> — one tap instead of Option combos.</li>
+      <li class="pros">All 26 letters stay on the main layer — no letters on L2.</li>
+      <li class="pros">9 columns and no shift/backspace in the letter rows: row 1–2 keys ~11% wider,
+          row 3 (8 keys) ~25% wider than today.</li>
+      <li class="pros">Space is exactly 2× a normal key, between shift and layer shift —
+          not a bar under the letters.</li>
+      <li class="pros"><b>Backspace moved to the bottom-right thumb.</b> It is the most-used
+          editing key, it gets a big 2.5u thumb target, and row 3 no longer needs a small ⌫ key.
+          L2 and the punctuation key sit between space and ⌫ so it is hard to hit by accident.</li>
+      <li class="pros">Layer 2 no longer repeats the punctuation popup keys (`. , ! ? : ; ' " -`).
+          What is left: numbers, <b>æ ø å</b>, US-International-Mac dead keys <b>´ ` ¨ ^ ~</b>,
+          and <code>@ # = + / \ ( ) [ ] { }</code>.</li>
       <li class="pros">Punctuation popup key: tap comma, hold/swipe for <code>. ! ? : ; ' " -</code>.</li>
-      <li class="cons">To fit 9 columns, <b>p</b> moves from the top-right to the end of row 3
-          (only relocation; same layer). Variant if that is a dealbreaker: row 1 keeps 10 keys
-          (p stays) and only rows 2–3 + bottom row get the wider keys.</li>
-      <li class="cons">Danish letters need the L2 key: 2 taps per æ/ø/å (L2, key).</li>
+      <li class="cons">To fit 9 columns, <b>p</b> moves from top-right to the end of row 3
+          (same layer). Variant: keep row 1 at 10 keys (p stays) and let rows 2–3 + bottom row
+          take the wider keys.</li>
+      <li class="cons">Danish letters need L2: 2 taps per æ/ø/å (L2, key).</li>
+      <li class="cons">Backspace on a thumb key needs getting used to — most keyboards put it top-right.
+          If accidental deletes happen, swap it back to row 3 (p then moves to the freed slot or row 1
+          stays 10 keys).</li>
     </ul>
   </div>
 
@@ -367,9 +375,9 @@ alternatives to the standard 10-column Android keyboard.</p>
       <td>space · 123 · , · . · space</td><td>symbols page</td><td>keeping QWERTY, killing space mistaps</td><td>still 10 columns; new space habit</td></tr>
   <tr><td>2 Ergodox Columns</td><td>10 columns × 3</td><td>~6.3 mm</td><td>thumb cluster, both sides</td>
       <td>thumb cluster: space, 123, space, ↵</td><td>symbols page</td><td>Ergodox muscle memory</td><td>smaller keys/complex layout</td></tr>
-  <tr><td>3 Fat 9-column (revised)</td><td>9 / 9 / 9</td><td>~7.5 mm</td><td>2× normal key, bottom row</td>
-      <td>⇧ · space (2×) · L2 · , . ! ? popup</td><td>L2: numbers, symbols, æ ø å, dead keys ´ ` ¨ ^ ~</td>
-      <td>fat fingers, letters on one layer, Danish on L2</td><td>p moves to row 3 (or row 1 stays 10 keys)</td></tr>
+  <tr><td>3 Fat 9-column (revised)</td><td>9 / 9 / 8 (+⌫ below)</td><td>~7.5–8.5 mm</td><td>2× normal key, bottom row</td>
+      <td>⇧ · space (2×) · L2 · , . ! ? popup · ⌫</td><td>L2: numbers, symbols, æ ø å, dead keys ´ ` ¨ ^ ~ (no popup chars)</td>
+      <td>fat fingers, letters on one layer, Danish on L2, thumb backspace</td><td>p moves to row 3; backspace on thumb</td></tr>
   <tr><td>4 Split Halves</td><td>5 cols per hand</td><td>~6.2 mm</td><td>thumb cluster per hand</td>
       <td>space · 123 · sym · space · ↵</td><td>2 layer keys (123 + sym)</td><td>two-thumb ergonomic typing</td><td>split thumb row to learn</td></tr>
   <tr><td>5 Minimal Thumb Strip</td><td>10 / 9 / 9</td><td>~6.8 mm</td><td>3× thumb key with swipes</td>
@@ -380,10 +388,10 @@ Bigger keys also come from taller rows (Layout 3) and from removing the bottom r
 the bottom keys more width than the standard 4-row keyboard).</p>
 
 <div class="note">
-  <b>Layout 3, revised after feedback:</b> all 26 English letters stay on the main layer (the old
-  8-column version wrongly moved o/p/l to L2). 9 columns, shift moved down, space exactly 2× a normal
-  key, layer shift and punctuation popup on the bottom row; Danish æ/ø/å and US-International-Mac dead
-  keys live on Layer 2.
+  <b>Layout 3, revised after feedback:</b> all 26 English letters stay on the main layer. 9 columns,
+  shift and <b>backspace</b> moved to the bottom thumb row (⌫ at bottom-right, between it and space sit
+  L2 + punctuation popup), space exactly 2× a normal key. Layer 2 drops the punctuation-popup characters
+  to give its remaining keys (numbers, æ ø å, dead keys ´ ` ¨ ^ ~, symbols) more room.
 </div>
 
 <div class="note">
