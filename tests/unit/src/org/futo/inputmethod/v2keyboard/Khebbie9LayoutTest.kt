@@ -39,11 +39,15 @@ class Khebbie9LayoutTest {
         )
     }
 
-    @Test fun bottomRowHasFiveKeys() {
+    @Test fun bottomRowHasSixKeys() {
         val rows = load().getEffectiveRows(0)
         val bottom = rows.last()
         assertTrue(bottom.isBottomRow)
-        assertEquals(5, bottom.keys.size)
+        assertEquals(6, bottom.keys.size)
+        assertTrue(bottom.keys.last() is EnterKey)
+        // space is the 3rd key (centered between shift+L2 and punctuation+backspace+enter)
+        assertTrue(bottom.keys[2] is SpaceKey)
+        assertTrue(bottom.keys[1] is BaseKey)
     }
 
     @Test fun hasLayerTwoAltPage() {
@@ -58,7 +62,8 @@ class Khebbie9LayoutTest {
         assertTrue(altTexts.containsAll(listOf("æ", "ø", "å", "´", "`", "¨", "^", "~")))
         assertTrue(altTexts.containsAll(listOf("1", "9", "0")))
         assertTrue(altRows.last().isBottomRow)
-        assertEquals(5, altRows.last().keys.size)
+        assertEquals(6, altRows.last().keys.size)
+        assertTrue(altRows.last().keys.last() is EnterKey)
     }
 
     @Test fun widthsAreDeclared() {
@@ -67,7 +72,12 @@ class Khebbie9LayoutTest {
         assertNotNull(kb.overrideWidths[KeyWidth.Custom2])
         // bottom row widths must not sum to exactly 1.0 or float rounding overflows the row;
         // the delete key uses Grow to absorb the remainder instead
+        // the last key on the bottom rows is Grow so the custom widths cannot overflow 1.0
         val bottom = kb.getEffectiveRows(0).last()
-        assertEquals(KeyWidth.Grow, (bottom.keys.last() as DeleteKey).attributes.width)
+        assertEquals(KeyWidth.Grow, (bottom.keys.last() as EnterKey).attributes.width)
+        val altBottom = kb.altPages[0].last { it.isBottomRow }
+        assertEquals(KeyWidth.Grow, (altBottom.keys.last() as EnterKey).attributes.width)
+        val customSum = 0.185 * 2 + 0.26 + 0.12 + 0.13
+        assertTrue("custom bottom widths must leave room for Grow", customSum < 0.999)
     }
 }

@@ -86,8 +86,9 @@ based on the "Layout 3" design in `docs/keyboard-layout-ideas.html`:
 
 - 9-column letter rows (keys ~11% wider than the 10-column stock layout):
   `q w e r t y u i o` / `a s d f g h j k l` / `z x c v b n m p` (row 3 has 8 keys, ~25% wider)
-- bottom thumb row: `⇧ (1.5u)` · `space (2u)` · `L2 (1.5u)` · `, . ! ? popup (1.5u)` · `⌫ (2u)`
-  — no wide space bar, shift and backspace live on the thumb row
+- bottom thumb row: `⇧ (1.7u)` · `L2 (1.7u)` · `space (2.3u, centered)` · `, . ! ? popup (1.1u)` ·
+  `⌫ (1.2u)` · `↵ (Grow ~1.1u)` — no wide space bar, shift/backspace/enter live on the thumb row
+  (custom widths sum to 0.88; enter is `Grow`, so float rounding cannot overflow the row)
 - **L2** (alt page): numbers `1–0`, Danish `æ ø å`, US-International-Mac dead keys
   `´ ` ` ¨ ^ ~`, and `@ # = + / \ ( ) [ ] { }` (via long-press); bottom row keeps shift, space,
   popup and backspace and the layer key reads `L1`

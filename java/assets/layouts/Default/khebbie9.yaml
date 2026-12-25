@@ -2,8 +2,10 @@ name: "Khebbie 9"
 description: "9-column fat-key layout: thumb row with shift, 2x space, layer 2, punctuation popup and backspace"
 numberRowMode: AlwaysDisabled
 overrideWidths:
-  Custom1: 0.18
-  Custom2: 0.23
+  Custom1: 0.185
+  Custom2: 0.26
+  Custom3: 0.12
+  Custom4: 0.13
 rows:
   - letters: q w e r t y u i o
   - letters: a s d f g h j k l
@@ -22,9 +24,6 @@ rows:
       - type: shift
         attributes:
           width: Custom1
-      - type: space
-        attributes:
-          width: Custom2
       - type: base
         spec: "L2|!code/key_to_alt_0_layout"
         attributes:
@@ -32,14 +31,22 @@ rows:
           style: Functional
           showPopup: false
           moreKeyMode: OnlyExplicit
+      - type: space
+        attributes:
+          width: Custom2
       - type: base
         spec: ","
         moreKeys: [".", "!", "?", ":", ";", "'", "\"", "-"]
         attributes:
-          width: Custom1
+          width: Custom3
           moreKeyMode: OnlyExplicit
           longPressEnabled: true
+          showPopup: true
+          style: Normal
       - type: delete
+        attributes:
+          width: Custom4
+      - type: enter
         attributes:
           width: Grow
 altPages:
@@ -79,9 +86,6 @@ altPages:
         - type: shift
           attributes:
             width: Custom1
-        - type: space
-          attributes:
-            width: Custom2
         - type: base
           spec: "L1|!code/key_to_alt_0_layout"
           attributes:
@@ -89,13 +93,21 @@ altPages:
             style: Functional
             showPopup: false
             moreKeyMode: OnlyExplicit
+        - type: space
+          attributes:
+            width: Custom2
         - type: base
           spec: ","
           moreKeys: [".", "!", "?", ":", ";", "'", "\"", "-"]
           attributes:
-            width: Custom1
+            width: Custom3
             moreKeyMode: OnlyExplicit
             longPressEnabled: true
+            showPopup: true
+            style: Normal
         - type: delete
           attributes:
-            width: Custom2
+            width: Custom4
+        - type: enter
+          attributes:
+            width: Grow
