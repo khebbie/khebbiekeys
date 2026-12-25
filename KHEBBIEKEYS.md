@@ -84,8 +84,8 @@ re-run `ime enable`/`ime set` (the system sometimes keeps a stale binding).
 The default Latin layout is now `khebbie9` (`java/assets/layouts/Default/khebbie9.yaml`),
 based on the "Layout 3" design in `docs/keyboard-layout-ideas.html`:
 
-- 9-column letter rows (keys ~11% wider than the 10-column stock layout):
-  `q w e r t y u i o` / `a s d f g h j k l` / `z x c v b n m p` (row 3 has 8 keys, ~25% wider)
+- core QWERTY unchanged: `q w e r t y u i o p` / `a s d f g h j k l` / `z x c v b n m`
+  (10/9/7 keys, every row stretches to full width so row 2 is ~11% wider and row 3 ~43% wider)
 - bottom thumb row: `⇧ (1.7u)` · `L2 (1.7u)` · `space (2.3u, centered)` · `, . ! ? popup (1.1u)` ·
   `⌫ (1.2u)` · `↵ (Grow ~1.1u)` — no wide space bar, shift/backspace/enter live on the thumb row
   (custom widths sum to 0.88; enter is `Grow`, so float rounding cannot overflow the row)

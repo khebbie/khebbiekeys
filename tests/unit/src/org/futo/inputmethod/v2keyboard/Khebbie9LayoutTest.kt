@@ -20,13 +20,13 @@ class Khebbie9LayoutTest {
         assertEquals(NumberRowMode.AlwaysDisabled, kb.numberRowMode)
     }
 
-    @Test fun letterRowsAreNineNineEight() {
+    @Test fun coreQwertyLayoutIsUnchanged() {
         val rows = load().getEffectiveRows(0)
         val letterRows = rows.filter { it.isLetterRow }
         assertEquals(3, letterRows.size)
-        assertEquals(listOf(9, 9, 8), letterRows.map { it.keys.size })
+        assertEquals(listOf(10, 9, 7), letterRows.map { it.keys.size })
         assertEquals(
-            listOf("q", "w", "e", "r", "t", "y", "u", "i", "o"),
+            listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
             letterRows[0].keys.map { (it as BaseKey).spec }
         )
         assertEquals(
@@ -34,9 +34,13 @@ class Khebbie9LayoutTest {
             letterRows[1].keys.map { (it as BaseKey).spec }
         )
         assertEquals(
-            listOf("z", "x", "c", "v", "b", "n", "m", "p"),
+            listOf("z", "x", "c", "v", "b", "n", "m"),
             letterRows[2].keys.map { (it as BaseKey).spec }
         )
+        // every letter row stretches to full width with Grow keys
+        letterRows.forEach { row ->
+            assertEquals(KeyWidth.Grow, row.attributes.width)
+        }
     }
 
     @Test fun bottomRowHasSixKeys() {

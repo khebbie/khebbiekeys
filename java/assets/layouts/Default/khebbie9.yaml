@@ -7,8 +7,12 @@ overrideWidths:
   Custom3: 0.12
   Custom4: 0.13
 rows:
-  - letters: q w e r t y u i o
+  - letters: q w e r t y u i o p
+    attributes:
+      width: Grow
   - letters: a s d f g h j k l
+    attributes:
+      width: Grow
   - letters:
       - z
       - x
@@ -17,7 +21,6 @@ rows:
       - b
       - n
       - m
-      - p
     attributes:
       width: Grow
   - bottom:
