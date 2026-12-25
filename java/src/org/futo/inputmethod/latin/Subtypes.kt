@@ -1,6 +1,7 @@
 package org.futo.inputmethod.latin
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import android.content.Intent
 import android.os.Build
 import android.util.Log
@@ -109,8 +110,43 @@ object Subtypes {
         }
     }
 
+    private val KhebbieLayoutMigration = SettingsKey(
+        booleanPreferencesKey("khebbie9_layout_migration"),
+        false
+    )
+
+    /**
+     * KhebbieKeys: switch already-configured subtypes from the stock default
+     * layouts (nordic/qwerty) to the new 9-column khebbie9 layout, once.
+     */
+    private fun migrateToKhebbieLayoutIfNecessary(context: Context) {
+        if(context.getSettingBlocking(KhebbieLayoutMigration)) return
+
+        val current = context.getSettingBlocking(SubtypesSetting)
+        if(current.isNotEmpty()) {
+            fun migrate(value: String) = value
+                .replace("KeyboardLayoutSet=nordic", "KeyboardLayoutSet=khebbie9")
+                .replace("KeyboardLayoutSet=qwerty", "KeyboardLayoutSet=khebbie9")
+
+            val migrated = current.map { migrate(it) }.toSet()
+            if(migrated != current) {
+                Log.w("Subtypes", "Migrated subtypes to khebbie9 layout: $current -> $migrated")
+                context.setSettingBlocking(SubtypesSetting.key, migrated)
+                val active = context.getSettingBlocking(ActiveSubtype)
+                val migratedActive = migrate(active)
+                if(migratedActive != active) {
+                    context.setSettingBlocking(ActiveSubtype.key, migratedActive)
+                }
+            }
+        }
+
+        context.setSettingBlocking(KhebbieLayoutMigration.key, true)
+    }
+
     fun addDefaultSubtypesIfNecessary(context: Context) {
         if(!context.isDirectBootUnlocked) return
+
+        migrateToKhebbieLayoutIfNecessary(context)
 
         val currentSubtypes = context.getSettingBlocking(SubtypesSetting)
         if(currentSubtypes.isNotEmpty()) {

@@ -1,0 +1,101 @@
+name: "Khebbie 9"
+description: "9-column fat-key layout: thumb row with shift, 2x space, layer 2, punctuation popup and backspace"
+numberRowMode: AlwaysDisabled
+overrideWidths:
+  Custom1: 0.18
+  Custom2: 0.23
+rows:
+  - letters: q w e r t y u i o
+  - letters: a s d f g h j k l
+  - letters:
+      - z
+      - x
+      - c
+      - v
+      - b
+      - n
+      - m
+      - p
+    attributes:
+      width: Grow
+  - bottom:
+      - type: shift
+        attributes:
+          width: Custom1
+      - type: space
+        attributes:
+          width: Custom2
+      - type: base
+        spec: "L2|!code/key_to_alt_0_layout"
+        attributes:
+          width: Custom1
+          style: Functional
+          showPopup: false
+          moreKeyMode: OnlyExplicit
+      - type: base
+        spec: ","
+        moreKeys: [".", "!", "?", ":", ";", "'", "\"", "-"]
+        attributes:
+          width: Custom1
+          moreKeyMode: OnlyExplicit
+          longPressEnabled: true
+      - type: delete
+        attributes:
+          width: Custom2
+altPages:
+  - - letters:
+        - "1"
+        - "2"
+        - "3"
+        - "4"
+        - "5"
+        - "6"
+        - "7"
+        - "8"
+        - "9"
+    - letters:
+        - "0"
+        - "æ"
+        - "ø"
+        - "å"
+        - "´"
+        - "`"
+        - "¨"
+        - "^"
+        - "~"
+    - letters:
+        - ["@", "#"]
+        - ["=", "_"]
+        - "+"
+        - "/"
+        - "\\"
+        - "("
+        - ")"
+        - ["[", "{"]
+        - ["]", "}"]
+      attributes:
+        width: Grow
+    - bottom:
+        - type: shift
+          attributes:
+            width: Custom1
+        - type: space
+          attributes:
+            width: Custom2
+        - type: base
+          spec: "L1|!code/key_to_alt_0_layout"
+          attributes:
+            width: Custom1
+            style: Functional
+            showPopup: false
+            moreKeyMode: OnlyExplicit
+        - type: base
+          spec: ","
+          moreKeys: [".", "!", "?", ":", ";", "'", "\"", "-"]
+          attributes:
+            width: Custom1
+            moreKeyMode: OnlyExplicit
+            longPressEnabled: true
+        - type: delete
+          attributes:
+            width: Custom2

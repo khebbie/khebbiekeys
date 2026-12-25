@@ -79,6 +79,28 @@ sentence, long-press (or type anything) to dismiss.
 If the keyboard does not appear after reinstalling, force-stop the app and
 re-run `ime enable`/`ime set` (the system sometimes keeps a stale binding).
 
+## Keyboard layout: Khebbie 9
+
+The default Latin layout is now `khebbie9` (`java/assets/layouts/Default/khebbie9.yaml`),
+based on the "Layout 3" design in `docs/keyboard-layout-ideas.html`:
+
+- 9-column letter rows (keys ~11% wider than the 10-column stock layout):
+  `q w e r t y u i o` / `a s d f g h j k l` / `z x c v b n m p` (row 3 has 8 keys, ~25% wider)
+- bottom thumb row: `⇧ (1.5u)` · `space (2u)` · `L2 (1.5u)` · `, . ! ? popup (1.5u)` · `⌫ (2u)`
+  — no wide space bar, shift and backspace live on the thumb row
+- **L2** (alt page): numbers `1–0`, Danish `æ ø å`, US-International-Mac dead keys
+  `´ ` ` ¨ ^ ~`, and `@ # = + / \ ( ) [ ] { }` (via long-press); bottom row keeps shift, space,
+  popup and backspace and the layer key reads `L1`
+- punctuation popup key: tap = comma, long-press = `. ! ? : ; ' " -`
+- `mapping.yaml` puts `khebbie9` first for `da`, `en_US` and `en_GB`; existing subtypes using
+  `nordic` / `qwerty` are migrated to `khebbie9` once on IME start
+  (`Subtypes.migrateToKhebbieLayoutIfNecessary`)
+- to go back to the stock layout, pick another layout in language settings or edit the subtype
+  (`KeyboardLayoutSet=khebbie9` -> `qwerty` / `nordic`)
+
+The layouts asset directory (`java/assets/layouts`) is vendored into this repo as normal files
+(no longer a submodule) so layout changes are tracked here.
+
 ## UX review
 See `docs/ux-review.md` for the state machine, findings and their status.
 
