@@ -40,6 +40,8 @@
   .key.layer { background:var(--layer); color:var(--layertext); }
   .key.punct { background:var(--punct); color:var(--puncttext); font-weight:500; }
   .key.small { font-size:10.5px; font-weight:500; }
+  .key.punctpop { border:1px solid var(--accent); }
+  .key.u2 { flex:2 1 0; }
   .key.tall { height:44px; }
   .spacer { flex:1 1 0; }
   .u2 { flex:2.2 1 0; } .u3 { flex:3 1 0; } .u15 { flex:1.5 1 0; }
@@ -178,50 +180,91 @@ alternatives to the standard 10-column Android keyboard.</p>
 
   <!-- ============ 3 ============ -->
   <div class="card">
-    <span class="tag">Layout 3</span>
-    <h2>Fat 8-column + Layer</h2>
-    <p class="muted">The "fewer, bigger keys" option: 8 columns instead of 10 → ~25% wider keys.
-       The three letters that don't fit (o, p, l) and all numbers/symbols live on a second layer,
-       switched by a big thumb key — Ergodox-style layers on a phone.</p>
+    <span class="tag">Layout 3 · revised</span>
+    <h2>Fat 9-column — all letters on one layer</h2>
+    <p class="muted">Every English letter lives on the main layer; nothing but extra symbols goes to a
+       second layer. 9 columns instead of 10 makes each key ~11% wider, the bottom row shrinks to four
+       thumb-sized keys (<b>shift, 2× space, layer shift, punctuation popup</b>) and shift leaves the
+       letter rows so row 3 gets wider too.</p>
     <div class="phone"><div class="kb">
       <div class="row">
-        <div class="key tall">q</div><div class="key tall">w</div><div class="key tall">e</div><div class="key tall">r</div>
-        <div class="key tall">t</div><div class="key tall">y</div><div class="key tall">u</div><div class="key tall">i</div>
+        <div class="key">q</div><div class="key">w</div><div class="key">e</div><div class="key">r</div>
+        <div class="key">t</div><div class="key">y</div><div class="key">u</div><div class="key">i</div>
+        <div class="key">o</div>
       </div>
       <div class="row">
-        <div class="key tall">a</div><div class="key tall">s</div><div class="key tall">d</div><div class="key tall">f</div>
-        <div class="key tall">g</div><div class="key tall">h</div><div class="key tall">j</div><div class="key tall">k</div>
+        <div class="key">a</div><div class="key">s</div><div class="key">d</div><div class="key">f</div>
+        <div class="key">g</div><div class="key">h</div><div class="key">j</div><div class="key">k</div>
+        <div class="key">l</div>
       </div>
       <div class="row">
-        <div class="key tall layer small">⇧</div><div class="key tall">z</div><div class="key tall">x</div>
-        <div class="key tall">c</div><div class="key tall">v</div><div class="key tall">b</div>
-        <div class="key tall">n</div><div class="key tall">m</div>
+        <div class="key">z</div><div class="key">x</div><div class="key">c</div><div class="key">v</div>
+        <div class="key">b</div><div class="key">n</div><div class="key">m</div><div class="key">p</div>
+        <div class="key small">⌫</div>
       </div>
       <div class="row" style="margin-top:8px">
-        <div class="key layer">L2</div>
-        <div class="key thumb u3">space</div>
-        <div class="key punct">, .</div>
-        <div class="key small">⌫</div>
-        <div class="key thumb">↵</div>
+        <div class="key layer u2">⇧</div>
+        <div class="key thumb u2">space</div>
+        <div class="key layer u2">L2</div>
+        <div class="key punct punctpop">, . ! ?</div>
       </div>
-      <div class="muted" style="font-size:.72rem;text-align:center;margin-top:8px">Layer 2 →</div>
+
+      <div class="muted" style="font-size:.72rem;text-align:center;margin-top:8px">Layer 2 (L2) →</div>
       <div class="row" style="margin-top:4px">
-        <div class="key small">1 2</div><div class="key small">3 4</div><div class="key small">5 6</div>
-        <div class="key small">7 8</div><div class="key small">9 0</div><div class="key small">@ #</div>
-        <div class="key small">o</div><div class="key small">p</div>
+        <div class="key small">1</div><div class="key small">2</div><div class="key small">3</div>
+        <div class="key small">4</div><div class="key small">5</div><div class="key small">6</div>
+        <div class="key small">7</div><div class="key small">8</div><div class="key small">9</div>
+        <div class="key small">0</div>
       </div>
       <div class="row" style="margin-top:4px">
-        <div class="key small">( )</div><div class="key small">- _</div><div class="key small">= +</div>
-        <div class="key small">/ \\</div><div class="key small">! ?</div><div class="key small">' "</div>
-        <div class="key small">l</div><div class="key layer small">L1</div>
+        <div class="key layer small">æ</div><div class="key layer small">ø</div><div class="key layer small">å</div>
+        <div class="key punct small">´</div><div class="key punct small">`</div><div class="key punct small">¨</div>
+        <div class="key punct small">^</div><div class="key punct small">~</div>
+        <div class="key small">@</div><div class="key small">#</div>
+      </div>
+      <div class="row" style="margin-top:4px">
+        <div class="key small">-</div><div class="key small">_</div><div class="key small">=</div>
+        <div class="key small">+</div><div class="key small">/</div><div class="key small">\\</div>
+        <div class="key small">(</div><div class="key small">)</div><div class="key small">:</div>
+        <div class="key small">;</div>
+      </div>
+      <div class="row" style="margin-top:4px">
+        <div class="key layer u2">⇧</div>
+        <div class="key thumb u2">space</div>
+        <div class="key layer u2">L1</div>
+        <div class="key punct punctpop">, . ! ?</div>
       </div>
     </div></div>
+
+    <h3>Punctuation popup</h3>
+    <div class="phone" style="max-width:330px;padding:8px">
+      <div class="muted" style="font-size:.72rem;text-align:center;margin-bottom:6px">tap = comma · hold or swipe = popup</div>
+      <div class="row">
+        <div class="key punct" style="opacity:.55">,</div>
+        <div class="key punct">!</div>
+        <div class="key punct">?</div>
+        <div class="key punct">:</div>
+        <div class="key punct">;</div>
+        <div class="key punct">'</div>
+        <div class="key punct">"</div>
+        <div class="key punct">-</div>
+        <div class="key punct">.</div>
+      </div>
+    </div>
+
     <ul>
-      <li class="pros">Every key is ~25% wider than a 10-column keyboard — the most fat-finger friendly.</li>
-      <li class="pros">Space is a big thumb key, not a bar spanning the letters.</li>
-      <li class="pros">Punctuation row is gone; punctuation lives on comma/period key + layer 2.</li>
-      <li class="cons">Biggest change: o, p, l and numbers need the layer key or long-press.</li>
-      <li class="cons">Layer switching costs a tap per switch unless the key is held.</li>
+      <li class="pros">All 26 letters + ⌫ stay on the main layer — no letters on L2.</li>
+      <li class="pros">9 columns: every key ~11% wider than today; row 3 even wider because ⇧ moved to
+          the bottom row.</li>
+      <li class="pros">Space is exactly 2× a normal key in the bottom row (not a bar under the letters),
+          flanked by shift and layer shift.</li>
+      <li class="pros">Layer 2 holds numbers, symbols, the Danish letters <b>æ ø å</b> and the
+          US-International-Mac dead keys <b>´ ` ¨ ^ ~</b> — one tap instead of Option combos.</li>
+      <li class="pros">Punctuation popup key: tap comma, hold/swipe for <code>. ! ? : ; ' " -</code>.</li>
+      <li class="cons">To fit 9 columns, <b>p</b> moves from the top-right to the end of row 3
+          (only relocation; same layer). Variant if that is a dealbreaker: row 1 keeps 10 keys
+          (p stays) and only rows 2–3 + bottom row get the wider keys.</li>
+      <li class="cons">Danish letters need the L2 key: 2 taps per æ/ø/å (L2, key).</li>
     </ul>
   </div>
 
@@ -324,8 +367,9 @@ alternatives to the standard 10-column Android keyboard.</p>
       <td>space · 123 · , · . · space</td><td>symbols page</td><td>keeping QWERTY, killing space mistaps</td><td>still 10 columns; new space habit</td></tr>
   <tr><td>2 Ergodox Columns</td><td>10 columns × 3</td><td>~6.3 mm</td><td>thumb cluster, both sides</td>
       <td>thumb cluster: space, 123, space, ↵</td><td>symbols page</td><td>Ergodox muscle memory</td><td>smaller keys/complex layout</td></tr>
-  <tr><td>3 Fat 8-column</td><td>8 / 8 / 8</td><td>~8.5 mm</td><td>3× thumb key</td>
-      <td>L2 · space · , . · ⌫ · ↵</td><td>2 layers (letters+symbols/numbers)</td><td>fat fingers, fewer keys</td><td>o/p/l + numbers need L2</td></tr>
+  <tr><td>3 Fat 9-column (revised)</td><td>9 / 9 / 9</td><td>~7.5 mm</td><td>2× normal key, bottom row</td>
+      <td>⇧ · space (2×) · L2 · , . ! ? popup</td><td>L2: numbers, symbols, æ ø å, dead keys ´ ` ¨ ^ ~</td>
+      <td>fat fingers, letters on one layer, Danish on L2</td><td>p moves to row 3 (or row 1 stays 10 keys)</td></tr>
   <tr><td>4 Split Halves</td><td>5 cols per hand</td><td>~6.2 mm</td><td>thumb cluster per hand</td>
       <td>space · 123 · sym · space · ↵</td><td>2 layer keys (123 + sym)</td><td>two-thumb ergonomic typing</td><td>split thumb row to learn</td></tr>
   <tr><td>5 Minimal Thumb Strip</td><td>10 / 9 / 9</td><td>~6.8 mm</td><td>3× thumb key with swipes</td>
@@ -334,6 +378,13 @@ alternatives to the standard 10-column Android keyboard.</p>
 <p class="muted" style="font-size:.85rem">*Rough guide only: 10 equal columns on a ~68 mm wide phone.
 Bigger keys also come from taller rows (Layout 3) and from removing the bottom row (Layouts 1–5 all give
 the bottom keys more width than the standard 4-row keyboard).</p>
+
+<div class="note">
+  <b>Layout 3, revised after feedback:</b> all 26 English letters stay on the main layer (the old
+  8-column version wrongly moved o/p/l to L2). 9 columns, shift moved down, space exactly 2× a normal
+  key, layer shift and punctuation popup on the bottom row; Danish æ/ø/å and US-International-Mac dead
+  keys live on Layer 2.
+</div>
 
 <div class="note">
   <b>What can actually be tried in KhebbieKeys?</b> FUTO Keyboard already supports custom layouts
