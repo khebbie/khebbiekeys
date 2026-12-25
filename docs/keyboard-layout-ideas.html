@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KhebbieKeys — 5 keyboard layout ideas</title>
+<style>
+  :root {
+    --bg:#14110f; --panel:#1f1a17; --panel2:#2a2320; --line:#3a312c;
+    --text:#f3ece4; --muted:#b9aa9c; --accent:#f6b95a; --accent2:#ffd28a;
+    --key:#3a322d; --keytext:#f7f0e8; --thumb:#8a5a1f; --thumbtext:#ffe6bf;
+    --layer:#22405c; --layertext:#cfe6ff; --punct:#2e2a28; --puncttext:#c9bcae;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width: 1080px; margin:0 auto; padding: 40px 22px 90px; }
+  .pill { display:inline-block; padding:3px 10px; border-radius:999px; background:var(--panel2);
+          color:var(--accent); font-size:.78rem; letter-spacing:.04em; text-transform:uppercase; }
+  h1 { font-size:2.1rem; margin:14px 0 6px; letter-spacing:-.02em; }
+  h2 { font-size:1.35rem; margin:0 0 4px; }
+  h3 { font-size:1rem; margin:20px 0 4px; color:var(--accent2); }
+  p.lead { color:var(--muted); font-size:1.07rem; margin:6px 0 0; }
+  .muted { color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(430px,1fr)); gap:22px; margin-top:26px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px 18px 20px; }
+  .tag { font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--accent);
+         background:var(--panel2); border-radius:999px; padding:2px 9px; }
+  /* phone + keyboard mock */
+  .phone { width:100%; max-width:360px; margin:14px auto 6px; background:#0d0c0b;
+           border:1px solid var(--line); border-radius:22px; padding:10px 8px 12px; }
+  .kb { display:flex; flex-direction:column; gap:5px; }
+  .row { display:flex; gap:4px; }
+  .col { display:flex; flex-direction:column; gap:4px; flex:1 1 0; }
+  .key { flex:1 1 0; height:38px; display:flex; align-items:center; justify-content:center;
+         background:var(--key); color:var(--keytext); border-radius:8px; font-size:12.5px;
+         font-weight:600; user-select:none; transition:transform .08s, background .12s; }
+  .key:hover { transform:translateY(-1px); background:#4a4039; }
+  .key.thumb { background:var(--thumb); color:var(--thumbtext); }
+  .key.layer { background:var(--layer); color:var(--layertext); }
+  .key.punct { background:var(--punct); color:var(--puncttext); font-weight:500; }
+  .key.small { font-size:10.5px; font-weight:500; }
+  .key.tall { height:44px; }
+  .spacer { flex:1 1 0; }
+  .u2 { flex:2.2 1 0; } .u3 { flex:3 1 0; } .u15 { flex:1.5 1 0; }
+  .indent { padding:0 2.5%; }
+  .halves { display:flex; gap:14px; }
+  .half { flex:1; display:flex; gap:4px; }
+  .stagger .col:nth-child(1){margin-top:8px} .stagger .col:nth-child(2){margin-top:3px}
+  .stagger .col:nth-child(3){margin-top:0}  .stagger .col:nth-child(4){margin-top:2px}
+  .stagger .col:nth-child(5){margin-top:6px} .stagger .col:nth-child(6){margin-top:6px}
+  .stagger .col:nth-child(7){margin-top:2px} .stagger .col:nth-child(8){margin-top:0}
+  .stagger .col:nth-child(9){margin-top:3px} .stagger .col:nth-child(10){margin-top:8px}
+  .thumbrow { display:flex; gap:4px; margin-top:12px; }
+  .thumbrow .key { height:40px; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:.8rem; color:var(--muted); margin:10px 0 0; }
+  .sw { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  ul { margin:8px 0 0; padding-left:20px; } li { margin:4px 0; }
+  .pros { color:#a9d7a9; } .cons { color:#e6a5a5; }
+  table { border-collapse:collapse; width:100%; margin:16px 0; font-size:.9rem; }
+  th,td { text-align:left; padding:8px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--accent); font-weight:600; }
+  code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.86em; background:var(--panel2);
+         color:var(--accent2); padding:1px 5px; border-radius:4px; }
+  .note { background:var(--panel); border-left:3px solid var(--accent); padding:10px 14px;
+          border-radius:0 8px 8px 0; margin:16px 0; color:var(--muted); }
+  .note b { color:var(--text); }
+  .goal { display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:12px; margin:16px 0; }
+  .goal div { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:.9rem; }
+  .goal b { color:var(--accent); display:block; margin-bottom:2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<span class="pill">KhebbieKeys · layout explorations</span>
+<h1>Five keyboard layout ideas</h1>
+<p class="lead">For fat fingers, accidental space taps, and an Ergodox-like thumb/layer model — explored as
+alternatives to the standard 10-column Android keyboard.</p>
+
+<h2 style="margin-top:34px">Where we start</h2>
+<div class="goal">
+  <div><b>The problem</b>10 keys across a ~68 mm wide phone ≈ 6.8 mm per key. Fat fingers need ~9–10 mm+
+      (more columns = smaller keys; fewer columns = bigger keys).</div>
+  <div><b>Space mistaps</b>Today's 5-unit space bar sits under the middle of the letter rows; reaching for
+      <i>v b n m</i> or <i>f g h</i> lands on it. On the Ergodox space is a thumb key, not a bar.</div>
+  <div><b>Dead bottom row</b>Comma/period/?123/emoji/globe take a whole row that is rarely used in normal
+      typing — space for thumb keys and bigger letters instead.</div>
+  <div><b>Layers</b>Ergodox puts numbers, symbols and navigation on layers behind thumb keys instead of
+      cramming everything onto one layer. The phone can do the same.</div>
+</div>
+
+<div class="legend">
+  <span><span class="sw" style="background:var(--key)"></span>letter / normal key</span>
+  <span><span class="sw" style="background:var(--thumb)"></span>thumb key (space, enter, backspace…)</span>
+  <span><span class="sw" style="background:var(--layer)"></span>layer switch</span>
+  <span><span class="sw" style="background:var(--punct)"></span>punctuation / rarely used</span>
+</div>
+
+<div class="grid">
+
+  <!-- ============ 1 ============ -->
+  <div class="card">
+    <span class="tag">Layout 1</span>
+    <h2>Twin Thumb Space</h2>
+    <p class="muted">Standard QWERTY rows, but the wide space bar is replaced by two normal-sized space
+       keys in the bottom corners — where your thumbs actually rest. The bottom row becomes six usable keys
+       instead of a dead bar.</p>
+    <div class="phone"><div class="kb">
+      <div class="row">
+        <div class="key">q</div><div class="key">w</div><div class="key">e</div><div class="key">r</div>
+        <div class="key">t</div><div class="key">y</div><div class="key">u</div><div class="key">i</div>
+        <div class="key">o</div><div class="key">p</div>
+      </div>
+      <div class="row indent">
+        <div class="key">a</div><div class="key">s</div><div class="key">d</div><div class="key">f</div>
+        <div class="key">g</div><div class="key">h</div><div class="key">j</div><div class="key">k</div>
+        <div class="key">l</div>
+      </div>
+      <div class="row">
+        <div class="key layer small">⇧</div><div class="key">z</div><div class="key">x</div>
+        <div class="key">c</div><div class="key">v</div><div class="key">b</div><div class="key">n</div>
+        <div class="key">m</div><div class="key small">⌫</div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="key thumb u2">space</div>
+        <div class="key layer">123</div>
+        <div class="key punct">,</div>
+        <div class="key punct">.</div>
+        <div class="key thumb u2">space</div>
+      </div>
+    </div></div>
+    <ul>
+      <li class="pros">Space is only under the thumbs; letter keys return to full width.</li>
+      <li class="pros">Bottom row keys are wider than letter keys (2.2× space, 1× others vs 10-col).</li>
+      <li class="pros">Two space keys = either thumb; no stretching across the bar.</li>
+      <li class="cons">Space bar memory: must relearn hitting the corners instead of the middle.</li>
+      <li class="cons">Letters are still 10 across — no bigger letter keys (just no mistap on space).</li>
+    </ul>
+  </div>
+
+  <!-- ============ 2 ============ -->
+  <div class="card">
+    <span class="tag">Layout 2</span>
+    <h2>Ergodox Columns</h2>
+    <p class="muted">Ten vertical columns like an Ergodox, with a gentle column stagger,
+       and a real thumb cluster underneath: space, layer and enter under the thumbs. No horizontal
+       row offsets — fingers go straight up and down a column.</p>
+    <div class="phone"><div class="kb">
+      <div class="row stagger" style="align-items:flex-start">
+        <div class="col"><div class="key small">q</div><div class="key small">a</div><div class="key small">z</div></div>
+        <div class="col"><div class="key small">w</div><div class="key small">s</div><div class="key small">x</div></div>
+        <div class="col"><div class="key small">e</div><div class="key small">d</div><div class="key small">c</div></div>
+        <div class="col"><div class="key small">r</div><div class="key small">f</div><div class="key small">v</div></div>
+        <div class="col"><div class="key small">t</div><div class="key small">g</div><div class="key small">b</div></div>
+        <div class="col"><div class="key small">y</div><div class="key small">h</div><div class="key small">n</div></div>
+        <div class="col"><div class="key small">u</div><div class="key small">j</div><div class="key small">m</div></div>
+        <div class="col"><div class="key small">i</div><div class="key small">k</div><div class="key small">,</div></div>
+        <div class="col"><div class="key small">o</div><div class="key small">l</div><div class="key small">.</div></div>
+        <div class="col"><div class="key small">p</div><div class="key small">⌫</div><div class="key layer small">⇧</div></div>
+      </div>
+      <div class="thumbrow">
+        <div class="key thumb u15">space</div>
+        <div class="key layer">123</div>
+        <div class="spacer"></div>
+        <div class="key thumb u15">space</div>
+        <div class="key thumb">↵</div>
+      </div>
+    </div></div>
+    <ul>
+      <li class="pros">Columnar: each finger owns a vertical strip — the Ergodox feel.</li>
+      <li class="pros">Thumb cluster does space, layer, enter; punctuation rides in the columns.</li>
+      <li class="pros">Stagger can follow your natural finger arc (outer columns lower).</li>
+      <li class="cons">Keys are still ~10 across, slightly smaller than standard due to column gaps.</li>
+      <li class="cons">Vertical columns need more height; keyboard takes ~10% more screen.</li>
+    </ul>
+  </div>
+
+  <!-- ============ 3 ============ -->
+  <div class="card">
+    <span class="tag">Layout 3</span>
+    <h2>Fat 8-column + Layer</h2>
+    <p class="muted">The "fewer, bigger keys" option: 8 columns instead of 10 → ~25% wider keys.
+       The three letters that don't fit (o, p, l) and all numbers/symbols live on a second layer,
+       switched by a big thumb key — Ergodox-style layers on a phone.</p>
+    <div class="phone"><div class="kb">
+      <div class="row">
+        <div class="key tall">q</div><div class="key tall">w</div><div class="key tall">e</div><div class="key tall">r</div>
+        <div class="key tall">t</div><div class="key tall">y</div><div class="key tall">u</div><div class="key tall">i</div>
+      </div>
+      <div class="row">
+        <div class="key tall">a</div><div class="key tall">s</div><div class="key tall">d</div><div class="key tall">f</div>
+        <div class="key tall">g</div><div class="key tall">h</div><div class="key tall">j</div><div class="key tall">k</div>
+      </div>
+      <div class="row">
+        <div class="key tall layer small">⇧</div><div class="key tall">z</div><div class="key tall">x</div>
+        <div class="key tall">c</div><div class="key tall">v</div><div class="key tall">b</div>
+        <div class="key tall">n</div><div class="key tall">m</div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="key layer">L2</div>
+        <div class="key thumb u3">space</div>
+        <div class="key punct">, .</div>
+        <div class="key small">⌫</div>
+        <div class="key thumb">↵</div>
+      </div>
+      <div class="muted" style="font-size:.72rem;text-align:center;margin-top:8px">Layer 2 →</div>
+      <div class="row" style="margin-top:4px">
+        <div class="key small">1 2</div><div class="key small">3 4</div><div class="key small">5 6</div>
+        <div class="key small">7 8</div><div class="key small">9 0</div><div class="key small">@ #</div>
+        <div class="key small">o</div><div class="key small">p</div>
+      </div>
+      <div class="row" style="margin-top:4px">
+        <div class="key small">( )</div><div class="key small">- _</div><div class="key small">= +</div>
+        <div class="key small">/ \\</div><div class="key small">! ?</div><div class="key small">' "</div>
+        <div class="key small">l</div><div class="key layer small">L1</div>
+      </div>
+    </div></div>
+    <ul>
+      <li class="pros">Every key is ~25% wider than a 10-column keyboard — the most fat-finger friendly.</li>
+      <li class="pros">Space is a big thumb key, not a bar spanning the letters.</li>
+      <li class="pros">Punctuation row is gone; punctuation lives on comma/period key + layer 2.</li>
+      <li class="cons">Biggest change: o, p, l and numbers need the layer key or long-press.</li>
+      <li class="cons">Layer switching costs a tap per switch unless the key is held.</li>
+    </ul>
+  </div>
+
+  <!-- ============ 4 ============ -->
+  <div class="card">
+    <span class="tag">Layout 4</span>
+    <h2>Split Halves (5 + 5)</h2>
+    <p class="muted">A real two-hand split: 5 columns per hand with a gap down the middle, each half with
+       its own thumb cluster. Space sits under each thumb; each thumb has a layer key. Like an
+       Ergodox cut in half and put on a phone.</p>
+    <div class="phone"><div class="kb">
+      <div class="halves">
+        <div class="half">
+          <div class="col"><div class="key small">q</div><div class="key small">a</div><div class="key small">z</div></div>
+          <div class="col"><div class="key small">w</div><div class="key small">s</div><div class="key small">x</div></div>
+          <div class="col"><div class="key small">e</div><div class="key small">d</div><div class="key small">c</div></div>
+          <div class="col"><div class="key small">r</div><div class="key small">f</div><div class="key small">v</div></div>
+          <div class="col"><div class="key small">t</div><div class="key small">g</div><div class="key small">b</div></div>
+        </div>
+        <div class="half">
+          <div class="col"><div class="key small">y</div><div class="key small">h</div><div class="key small">n</div></div>
+          <div class="col"><div class="key small">u</div><div class="key small">j</div><div class="key small">m</div></div>
+          <div class="col"><div class="key small">i</div><div class="key small">k</div><div class="key small">,</div></div>
+          <div class="col"><div class="key small">o</div><div class="key small">l</div><div class="key small">.</div></div>
+          <div class="col"><div class="key small">p</div><div class="key small">⌫</div><div class="key layer small">⇧</div></div>
+        </div>
+      </div>
+      <div class="thumbrow">
+        <div class="key thumb u15">space</div>
+        <div class="key layer small">123</div>
+        <div class="spacer" style="flex:0.5 1 0"></div>
+        <div class="key layer small">sym</div>
+        <div class="key thumb u15">space</div>
+      </div>
+      <div class="row" style="margin-top:4px">
+        <div class="key small" style="visibility:hidden">·</div>
+        <div class="spacer"></div>
+        <div class="key thumb">↵</div>
+      </div>
+    </div></div>
+    <ul>
+      <li class="pros">Left and right thumbs each own space + a layer key.</li>
+      <li class="pros">The centre gap reduces hits from the opposite thumb.</li>
+      <li class="pros">Each half is independently "reachable" — like a thumb zone on a gamepad.</li>
+      <li class="cons">9-letter columns per half? letters split 15/11 with ⌫ ⇧ , . on the right — needs tuning.</li>
+      <li class="cons">Split thumb row is unusual at first; needs muscle memory for two space keys.</li>
+    </ul>
+  </div>
+
+  <!-- ============ 5 ============ -->
+  <div class="card">
+    <span class="tag">Layout 5</span>
+    <h2>Minimal Thumb Strip + Space Gestures</h2>
+    <p class="muted">Keep the familiar 10-column QWERTY letter rows untouched. Delete the punctuation
+       row entirely: the bottom strip is only <b>123</b> — <b>space</b> — <b>enter</b>. Comma, period,
+       emoji and symbols are swipes or long-presses on the space key itself.</p>
+    <div class="phone"><div class="kb">
+      <div class="row">
+        <div class="key">q</div><div class="key">w</div><div class="key">e</div><div class="key">r</div>
+        <div class="key">t</div><div class="key">y</div><div class="key">u</div><div class="key">i</div>
+        <div class="key">o</div><div class="key">p</div>
+      </div>
+      <div class="row indent">
+        <div class="key">a</div><div class="key">s</div><div class="key">d</div><div class="key">f</div>
+        <div class="key">g</div><div class="key">h</div><div class="key">j</div><div class="key">k</div>
+        <div class="key">l</div>
+      </div>
+      <div class="row">
+        <div class="key layer small">⇧</div><div class="key">z</div><div class="key">x</div>
+        <div class="key">c</div><div class="key">v</div><div class="key">b</div><div class="key">n</div>
+        <div class="key">m</div><div class="key small">⌫</div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="key layer">123</div>
+        <div class="key thumb u3">space ↹ , . 😊</div>
+        <div class="key thumb">↵</div>
+      </div>
+    </div></div>
+    <ul>
+      <li class="pros">Letters and positions stay 100% familiar — no relearning.</li>
+      <li class="pros">No punctuation row: the three remaining keys in the strip are ~25% wider, and
+          space is a thumb key with swipes.</li>
+      <li class="pros">Swipe left/right on space = comma/period, swipe up = emoji, long-press = symbols.</li>
+      <li class="cons">Punctuation needs a gesture — slower for someone who writes with lots of commas.</li>
+      <li class="cons">Space is wider than in Layout 1 (3×) — still under the thumbs, not the letters.</li>
+    </ul>
+  </div>
+
+</div>
+
+<h2 style="margin-top:46px">Side by side</h2>
+<table>
+  <tr>
+    <th>Layout</th><th>Keys per letter row</th><th>Approx. key width*</th>
+    <th>Space</th><th>Bottom row</th><th>Layers</th><th>Best for</th><th>Main cost</th>
+  </tr>
+  <tr><td>Current FUTO</td><td>10 / 9 / 9</td><td>~6.8 mm</td><td>wide bar under letters</td>
+      <td>?123 , 😊 space . ↵ (dead row)</td><td>symbols page</td><td>familiarity</td><td>fat-finger errors, space mistaps</td></tr>
+  <tr><td>1 Twin Thumb Space</td><td>10 / 9 / 9</td><td>~6.8 mm</td><td>two 2.2× keys bottom corners</td>
+      <td>space · 123 · , · . · space</td><td>symbols page</td><td>keeping QWERTY, killing space mistaps</td><td>still 10 columns; new space habit</td></tr>
+  <tr><td>2 Ergodox Columns</td><td>10 columns × 3</td><td>~6.3 mm</td><td>thumb cluster, both sides</td>
+      <td>thumb cluster: space, 123, space, ↵</td><td>symbols page</td><td>Ergodox muscle memory</td><td>smaller keys/complex layout</td></tr>
+  <tr><td>3 Fat 8-column</td><td>8 / 8 / 8</td><td>~8.5 mm</td><td>3× thumb key</td>
+      <td>L2 · space · , . · ⌫ · ↵</td><td>2 layers (letters+symbols/numbers)</td><td>fat fingers, fewer keys</td><td>o/p/l + numbers need L2</td></tr>
+  <tr><td>4 Split Halves</td><td>5 cols per hand</td><td>~6.2 mm</td><td>thumb cluster per hand</td>
+      <td>space · 123 · sym · space · ↵</td><td>2 layer keys (123 + sym)</td><td>two-thumb ergonomic typing</td><td>split thumb row to learn</td></tr>
+  <tr><td>5 Minimal Thumb Strip</td><td>10 / 9 / 9</td><td>~6.8 mm</td><td>3× thumb key with swipes</td>
+      <td>123 · space (swipe , . 😊) · ↵</td><td>symbols page</td><td>familiar layout with fewer keys</td><td>punctuation is a gesture</td></tr>
+</table>
+<p class="muted" style="font-size:.85rem">*Rough guide only: 10 equal columns on a ~68 mm wide phone.
+Bigger keys also come from taller rows (Layout 3) and from removing the bottom row (Layouts 1–5 all give
+the bottom keys more width than the standard 4-row keyboard).</p>
+
+<div class="note">
+  <b>What can actually be tried in KhebbieKeys?</b> FUTO Keyboard already supports custom layouts
+  (<code>DevLayoutEditor</code>, YAML layout definitions, <code>KeyboardLayoutSetV2</code>) — so layouts 1
+  and 5 (rows, key sizes, a different bottom row, long-press/swipe actions) are the closest to something
+  buildable today. Layouts 2–4 need columnar layout support and real layer switching, which is a larger
+  change in the v2 keyboard engine (hold-a-key layers, layer state in
+  <code>KeyboardLayoutSetV2</code>). All five are drawn here as ideas to discuss before touching code.
+</div>
+
+<p class="muted" style="margin-top:30px;font-size:.86rem">
+  Part of the KhebbieKeys personal fork docs. See also
+  <a href="khebbiekeys-changes.html" style="color:var(--accent2)">what changed from FUTO Keyboard</a>
+  and <a href="ux-review.md" style="color:var(--accent2)">the UX review</a>.</p>
+
+</div>
+</body>
+</html>
